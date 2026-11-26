@@ -32,7 +32,8 @@ export const getFile = (session, fileType, filesize, fileLocation, optional) => 
   fileType: fileType.replace('-file-type', ''),
   fileSize: session.get(filesize),
   fileLocation: session.get(fileLocation),
-  fileName: session.get(fileLocation) && path.basename(session.get(fileLocation)),
+  // SPIKE: CDP Uploader S3 keys don't end with the filename, so it's stored separately
+  fileName: session.get(fileLocation.replace(/-location$/, '-file-name')) || (session.get(fileLocation) && path.basename(session.get(fileLocation))),
   optional
 })
 

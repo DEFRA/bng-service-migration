@@ -24,7 +24,8 @@ const getContext = request => {
   const humanReadableFileSize = getHumanReadableFileSize(fileSize)
 
   return {
-    filename: fileLocation === null ? '' : path.parse(fileLocation).base,
+    // SPIKE: CDP Uploader S3 keys don't end with the filename
+    filename: request.yar.get('local-land-charge-file-name') || (fileLocation === null ? '' : path.parse(fileLocation).base),
     selectedOption: request.yar.get(constants.redisKeys.LOCAL_LAND_CHARGE_FILE_OPTION),
     fileSize: humanReadableFileSize,
     fileLocation

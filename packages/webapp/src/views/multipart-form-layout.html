@@ -9,7 +9,7 @@
       {{ govukErrorSummary(errorSummary) }}
   {% endif %}
 
-  <form method="post" novalidate="novalidate" enctype="multipart/form-data">
+  <form method="post" {% if uploadUrl %}action="{{ uploadUrl }}" {% endif %}novalidate="novalidate" enctype="multipart/form-data">
     {% block formContent %}
     {% endblock %}
   </form>

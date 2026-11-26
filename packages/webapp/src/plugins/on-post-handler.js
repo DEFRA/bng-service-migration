@@ -117,7 +117,8 @@ const saveApplicationSession = async request => {
 }
 
 const isApplicationSessionSaveNeeded = request => {
-  return request.method === 'post' &&
+  // SPIKE: CDP Uploader "checking" routes are GETs that finish an upload
+  return (request.method === 'post' || request.route.settings.app?.saveApplicationSession) &&
     request?.response?.statusCode === 302 &&
     // Exclude credits estimation and developing routing
     isRouteIncludedInApplicationSave(request) &&

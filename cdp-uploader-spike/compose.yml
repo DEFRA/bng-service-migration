@@ -1,0 +1,46 @@
+# CDP Uploader + Floci for the BNG upload spike.
+# Uploader's own Redis is not published on the host, so it can't clash with BNG's Redis (6379).
+name: bng-uploader-spike
+services:
+  floci:
+    image: floci/floci:2.5.0-compat
+    ports:
+      - '4566:4566'
+    environment:
+      AWS_DEFAULT_REGION: eu-west-2
+      AWS_REGION: eu-west-2
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test
+    volumes:
+      - './init:/etc/localstack/init/ready.d'
+    healthcheck:
+      test: ['CMD', 'stat', '/tmp/READY']
+      interval: 3s
+      start_period: 5s
+      retries: 20
+
+  uploader-redis:
+    image: redis:7.2.3-alpine3.18
+
+  cdp-uploader:
+    image: defradigital/cdp-uploader:1.32.0
+    ports:
+      - '7337:7337'
+    depends_on:
+      floci:
+        condition: service_healthy
+      uploader-redis:
+        condition: service_started
+    environment:
+      AWS_REGION: eu-west-2
+      AWS_DEFAULT_REGION: eu-west-2
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test
+      PORT: 7337
+      NODE_ENV: development
+      REDIS_HOST: uploader-redis
+      USE_SINGLE_INSTANCE_CACHE: 'true'
+      MOCK_VIRUS_SCAN_ENABLED: 'true'
+      MOCK_VIRUS_RESULT_DELAY: 3
+      SQS_ENDPOINT: http://floci:4566
+      S3_ENDPOINT: http://floci:4566
