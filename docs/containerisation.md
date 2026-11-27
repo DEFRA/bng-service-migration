@@ -93,7 +93,7 @@ npm run test
 
 Ensure that all the tests pass before continuing the build process.
 
-The unit tests start an empty Postgres instance of their own on port 5433 and remove it when they finish, so they never use the local development database on port 5432. To run a database unit test on its own, for example from an IDE, start that instance first with `npm run docker:start-unit-test-postgres` and remove it afterwards with `npm run docker:stop-unit-test-postgres`.
+The unit tests start an empty Postgres instance of their own on port 5433 and remove it when they finish, so they never use the local development database on port 5432. The webapp unit tests listen on port 3999, so they can run while the webapp is running locally on port 3000. To run a database unit test on its own, for example from an IDE, start that instance first with `npm run docker:start-unit-test-postgres` and remove it afterwards with `npm run docker:stop-unit-test-postgres`.
 
 At this point the containerised substitutes for cloud infrastructure need starting:
 
