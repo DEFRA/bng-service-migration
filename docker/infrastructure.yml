@@ -33,6 +33,24 @@ services:
       - ./volumes/postgis:/var/lib/postgresql/data
       - ./src/postgis/init.sql:/docker-entrypoint-initdb.d/init.sql
 
+  # ##############################################################################################################
+  # # Postgres + Postgis on port 5433 for the unit tests only
+  # # bin/run-unit-tests.sh starts it and removes it afterwards. It has no data volume and only accepts
+  # # connections from this machine, so every run starts with an empty database and the migration rollbacks
+  # # in the unit tests cannot reach local development data.
+  # ##############################################################################################################
+  postgis-unit-test:
+    image: postgis/postgis:16-3.5-alpine
+    platform: linux/amd64
+    profiles:
+      - unit-test
+    ports:
+      - "127.0.0.1:5433:5432"
+    environment:
+      - POSTGRES_HOST_AUTH_METHOD=trust
+    volumes:
+      - ./src/postgis/init.sql:/docker-entrypoint-initdb.d/init.sql
+
   azurite:
     image: mcr.microsoft.com/azure-storage/azurite
     hostname: azurite
