@@ -30,7 +30,7 @@ describe(url, () => {
     })
 
     it(`should render the ${url.substring(1)} view with individual selected`, async () => {
-      jest.isolateModules(async () => {
+      await jest.isolateModulesAsync(async () => {
         redisMap.set(creditsPurchaseConstants.redisKeys.CREDITS_PURCHASE_USER_TYPE, creditsPurchaseConstants.applicantTypes.INDIVIDUAL)
 
         await creditsIndividualOrOganisation.default[0].handler({ yar: redisMap }, h)
@@ -40,7 +40,7 @@ describe(url, () => {
     })
 
     it(`should render the ${url.substring(1)} view with organisation selected`, async () => {
-      jest.isolateModules(async () => {
+      await jest.isolateModulesAsync(async () => {
         redisMap.set(creditsPurchaseConstants.redisKeys.CREDITS_PURCHASE_USER_TYPE, creditsPurchaseConstants.applicantTypes.ORGANISATION)
 
         await creditsIndividualOrOganisation.default[0].handler({ yar: redisMap }, h)

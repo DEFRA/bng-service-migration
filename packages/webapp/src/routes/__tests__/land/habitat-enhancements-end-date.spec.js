@@ -13,7 +13,7 @@ describe(url, () => {
 
     it(`should render the ${url.substring(1)} view date selected`, async () => {
       const redisMap = new Map()
-      jest.isolateModules(async () => {
+      await jest.isolateModulesAsync(async () => {
         redisMap.set(constants.redisKeys.HABITAT_ENHANCEMENTS_END_DATE_KEY, '2020-03-11T00:00:00.000Z')
         let viewResult, contextResult
         const habitatEnhancementsDetails = require('../../land/habitat-enhancements-end-date.js')

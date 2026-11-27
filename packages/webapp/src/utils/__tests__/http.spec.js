@@ -2,8 +2,8 @@ import { postJson } from '../http.js'
 jest.mock('@hapi/wreck')
 
 describe('http', () => {
-  it('postJson should handle a 200 response code', () => {
-    jest.isolateModules(async () => {
+  it('postJson should handle a 200 response code', async () => {
+    await jest.isolateModulesAsync(async () => {
       const wreck = require('@hapi/wreck')
       wreck.post = jest.fn().mockImplementation(() => {
         return new Promise((resolve, reject) => {
@@ -20,8 +20,8 @@ describe('http', () => {
       expect(response).toEqual({ foo: 'bar' })
     })
   })
-  it('postJson should handle a non 200 response code as an error', () => {
-    jest.isolateModules(async () => {
+  it('postJson should handle a non 200 response code as an error', async () => {
+    await jest.isolateModulesAsync(async () => {
       const wreck = require('@hapi/wreck')
       wreck.post = jest.fn().mockImplementation(() => {
         return new Promise((resolve, reject) => {
