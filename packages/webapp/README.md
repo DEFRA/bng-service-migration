@@ -51,7 +51,7 @@ warning: other service dependencies will be missing, install and run from root o
 | SERVICE_NAME | Service name as used in the GOV UK header (defaults to 'Manage biodiversity gains') | N |
 | BACKEND_API_BASE_URL | URL for API to backend resources, if not set resorts to local mock address | N |
 | BACKEND_API_SUBSCRIPTION_KEY | Subscription key to connect to APIM for backend API, if not set resorts to local mock value | N |
-| BACKEND_API_CODE_QUERY_PARAMETER | Query code parameter to pass to APIM | N | 
+| BACKEND_API_CODE_QUERY_PARAMETER | Query code parameter to pass to APIM | N |
 | BACKEND_API_MOCK_BGS_FOR_ACCEPTANCE | Mock BGS number for pipeline acceptance tests to bypass API checks, only used if set | N |
 
 If HTTP triggered functions in the [azure-functions](../azure-functions/) package are accessed through an API Gateway, the environment variable **must** reference the API Gateway accordingly.
@@ -64,6 +64,8 @@ When connecting to an [Azurite container](../../docs/containerisation.md/#azure-
 | AZURE_QUEUE_SERVICE_URL | URL used to access the Azurite queue service |
 
 ### to run locally
+
+To run the webapp with the functions, Redis, PostGIS and Azurite it depends on, follow [Run the service locally](../../docs/run-locally.md).
 
 Install and build the application
 

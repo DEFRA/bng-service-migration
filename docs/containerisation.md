@@ -8,125 +8,57 @@ Docker based containerisation is used for the following:
 * Packaging and running of:
   * [webapp](../packages/webapp)
 
+To run the whole service locally, follow [Run the service locally](run-locally.md).
+
 ## Prerequisites
 
 ### Hostname Resolution
 
-During local development each Docker container name defined in a docker compose file **must** be resolvable from the local loopback address of
-the development machine. For example, on a Linux development machine with a local loopback address of 127.0.0.1, /etc/hosts **must** be modified
-to include the following entries:
+During local development each Docker container name used in the local settings files **must** resolve to the local loopback address of
+the development machine. On macOS and Linux, add these entries to /etc/hosts. On WSL, add them to the Windows hosts file instead (see [Run the service locally](run-locally.md#3-add-the-host-names)).
 
 ```sh
-127.0.0.1       azure_services
 127.0.0.1       azurite
-127.0.0.1       geoserver
-127.0.0.1       pgadmin
 127.0.0.1       postgis
 127.0.0.1       redis
+```
+
+To use the optional tools in [docker/dev-tools.yml](../docker/dev-tools.yml), also add:
+
+```sh
+127.0.0.1       pgadmin
 127.0.0.1       redis_commander
 ```
 
 ### Secrets
 
-Before building and running the docker containers, appropriate secrets files need creating in the [**Docker secrets**](../docker/secrets/) directory
+The containers read secrets from files in the [Docker secrets](../docker/secrets/) directory. Git ignores everything in it.
+
+Running **npm run local:install** from the root of the repository creates all of these files except PGADMIN_DEFAULT_PASSWORD, from the templates in [docker/azure-services](../docker/azure-services/). It never overwrites a file that already exists.
 
 | App | Secret Name | Notes |
 | ----------- | ----------- | ----------- |
-| pgadmin | PGADMIN_DEFAULT_PASSWORD | In the Docker secrets directory, create a file called PGADMIN_DEFAULT_PASSWORD containing the password |
-| postgis | POSTGRES_PASSWORD | In the Docker secrets directory, create a file called POSTGRES_PASSWORD containing the password |
-| postgis | DATABASE_VESION_CONTROL_ENV | In the Docker secrets directory, create a file called DATABASE_VESION_CONTROL_ENV containing the template below. For local development, this can be achieved by running the command **npm local:install** from the [database-version-control](../packages/database-version-control/) directory. |
-| webapp | WEBAPP_ENV | In the Docker secrets directory, create a file called WEBAPP_ENV containing the template below. For local development, this can be achieved by running the command **npm local:install** from the [webapp](../packages/webapp/) directory. |
+| pgadmin | PGADMIN_DEFAULT_PASSWORD | Only needed for the optional tools in [docker/dev-tools.yml](../docker/dev-tools.yml). Create a file called PGADMIN_DEFAULT_PASSWORD containing a password of your choice. |
+| postgis | POSTGRES_PASSWORD | The password for the postgres user. Copied from POSTGRES_PASSWORD in DATABASE_VERSION_CONTROL_ENV so that the two always match. |
+| postgis | DATABASE_VERSION_CONTROL_ENV | Database settings for the migrations. Created from [local-database-version-control-env-template](../docker/azure-services/local-database-version-control-env-template). See the [database-version-control README](../packages/database-version-control/README.md) for the variables. |
+| webapp | WEBAPP_ENV | Settings for the webapp, including the mock Defra ID sign-in and the journey flags. Created from [local-webapp-env-template](../docker/azure-services/local-webapp-env-template). See the [webapp README](../packages/webapp/README.md) for the variables. |
 
-### DATABASE_VESION_CONTROL_ENV template
+PostGIS sets the postgres password the first time it starts, from POSTGRES_PASSWORD. Changing the secret later has no effect until the data in docker/volumes/postgis is deleted.
 
-```bash
-export POSTGRES_CONNECTION_STRING=
-export POSTGRES_BNG_USER_PASSWORD=
-export POSTGRES_BNG_CLIENT_ID=
-```
+See [Github actions workflow document](../.github/workflows/build.yaml) for build and CI details.
 
-Note that this secrets template is prepopulated with variables necessary for locally run containers. See the database-version-control  ReadMe for further information on variables.
+## Running the containers
 
-### WEBAPP_ENV template
+[Run the service locally](run-locally.md) covers starting Redis, PostGIS and Azurite with **npm run docker:start-infrastructure**, then running the functions and the webapp as local processes.
 
-Note that this secrets template is prepopulated with variables necessary for locally run containers. See the webapp ReadMe for further information on variables.
-
-```bash
-export SERVER_PORT=3000
-export REDIS_HOST=redis
-export REDIS_PORT=6379
-export REDIS_PASSWORD=
-export REDIS_TLS=false
-export SESSION_COOKIE_PASSWORD=the-password-must-be-at-least-32-characters-long
-export AZURE_STORAGE_ACCOUNT=devstoreaccount1
-export AZURE_STORAGE_ACCESS_KEY="Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw=="
-export AZURE_BLOB_SERVICE_URL="http://azurite:10000/devstoreaccount1"
-export MAX_GEOSPATIAL_LAND_BOUNDARY_UPLOAD_MB="50"
-export SERVICE_HOME_URL="http://localhost:3000"
-export DEFRA_ID_SESSION_COOKIE_PASSWORD=""
-export DEFRA_ID_POLICY_ID=""
-export DEFRA_ID_SERVICE_ID=""
-export DEFRA_ID_INSTANCE=""
-export DEFRA_ID_DOMAIN=""
-export DEFRA_ID_CLIENT_SECRET=""
-export DEFRA_ID_CLIENT_ID=""
-export DEFRA_ID_REDIRECT_URI=""
-export MAX_GEOSPATIAL_FILE_UPLOAD_MB="1"
-```
-
-See [Github actions workflow document](../.github/workflows/build.yaml) for build and CI details
-
-### Development container build process
+The webapp can also be built and run as a container:
 
 ```sh
-# To build the application images, local dev infrastructure and start containers locally that support development
 npm run docker:build-services
-npm run docker:build-infrastructure
-npm run docker:start-test-double-infrastructure
-
-# At this point unit tests can be run that make use of the azurite container for test doubles.
-# To run linting and tests (from repository root)
-
-```sh
-npm run test
-```
-
-Ensure that all the tests pass before continuing the build process.
-
-At this point the containerised substitutes for cloud infrastructure need starting:
-
-```sh
-npm run docker:start-infrastructure
-```
-
-Move to a new terminal
-
-Next we need the serverless function app running
-
-Prerequisites and environment variables can be found here: [function docs](../packages/azure-functions/README.md)
-For local development, environment variables can be configured by running the command **npm local:install** from the
-[azure-functions](../packages/azure-functions/) directory. This is used in the sequence of commands below.
-
-```sh
-# Run the serverless functions locally, inside a new terminal (note there is no current containerisation support for the serverless functions)
-cd packages/azure-functions
-npm run local:install
-npm run start
-```
-
-Leave the functions running and move to a new terminal.
-
-At this point if wanting to run the webapp as a local process (for development/debug) then see the [webapp docs](../packages/webapp/README.md)
-
-Otherwise to run the webapp as a container, continue...
-
-From the repository root directory
-
-```sh
 npm run docker:start-services
 ```
 
-Browse to localhost:3000 where everything should now be running and available
+This is for checking the image, not for local development. The containerised webapp reads the same WEBAPP_ENV file, whose settings assume the webapp runs on the development machine itself, where it can reach the functions at localhost:7071 and the other containers through the host names above.
 
 ### Docker tips
 
@@ -158,23 +90,29 @@ docker start {container id or container name}
 docker rm {container id or container name}
 ```
 
-Alternaively, see the docker related NPM scripts in [package.json](../package.json) for additional stop commands includng `npm run docker:stop` to stop all containers
+Alternatively, see the docker related NPM scripts in [package.json](../package.json) for additional stop commands, including `npm run docker:stop` to stop all containers.
 
-## Toubleshoot
+## Troubleshoot
+
 ### Postgis Container
-On linux postgis container might failed due to permission issues, and there are few tips to resolve it as follows;
-1. Check logs of postgis container
-    It will show this error
-    ```sh
-    chmod: /var/lib/postgresql/data: Operation not permitted
-    The files belonging to this database system will be owned by user "postgres".
-    This user must also own the server process.
-    ```
-    To resolve this issue, check user id of postgres and change the owner of /docker/volume/postgis
 
-    ```sh
-    sudo chown -R <user id/name>:<group id/name> /docker/volume/postgis
-    ``` 
+On Linux and WSL the postgis container can fail to start because it cannot write to its data directory. The container logs show:
+
+```sh
+chmod: /var/lib/postgresql/data: Operation not permitted
+The files belonging to this database system will be owned by user "postgres".
+This user must also own the server process.
+```
+
+The container runs as the postgres user, which has the user ID 70. To fix it, give that user the data directory, from the root of the repository:
+
+```sh
+sudo chown -R 70:70 docker/volumes/postgis
+```
+
+### Apple Silicon
+
+The postgis images are only published for amd64 processors, so [docker/infrastructure.yml](../docker/infrastructure.yml) sets `platform: linux/amd64` for postgis. Docker Desktop runs it under emulation. Without that setting, Docker fails with `no matching manifest for linux/arm64/v8`.
 
 ## Cloud Service Containers
 
