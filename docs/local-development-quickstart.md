@@ -1,42 +1,33 @@
 # Local Development Quickstart
 
-The quickest way to get started is with a [containerised development environment](https://code.visualstudio.com/docs/remote/containers).
+A [containerised development environment](https://code.visualstudio.com/docs/devcontainers/containers) sets up everything in [Run the service locally](run-locally.md) for you, inside a Visual Studio Code development container.
 
-A containerised development environment automates a number of setup activities required for a functioning local development environment such as:
+Creating the development container:
 
-* Additions to /etc/hosts file.
-* Configuration of additional operating system package repositories
-* Installation of additional operating system packages
-* Addition of Visual Code extensions and debug configurations.
-* Partial environment variable configuration.
-* Installation of git hooks
+* points the host names azurite, postgis, redis, pgadmin and redis_commander at the container itself
+* installs Node.js 24.22.1, Azure Functions Core Tools v4, Docker (for Docker in Docker), netcat and Python 3 virtual environment support
+* adds the Visual Studio Code extensions for Docker, Azure Functions and Standard JS
+* installs the detect-secrets git hook
+* runs **npm i** and **npm run local:install**, which create the settings files and Docker secrets, including the mock Defra ID sign-in
 
 The development environment as code approach ensures that all developers utilise a common development environment without having to follow detailed setup instructions
 that could be erroneous, incomplete or followed incorrectly.
 
 ## Prerequisites
 
-* **Rootful** Docker
-  * Development containers are based on the [Docker in Docker](https://github.com/microsoft/vscode-dev-containers/blob/main/script-library/docs/docker-in-docker.md) image provided by Microsoft.
-  * Care **must** be taken as development containers run as privileged containers due to runnning docker in docker.
+* Docker Desktop on macOS (Intel or Apple Silicon) or Windows, or **rootful** Docker Engine on Linux
+  * The development container uses the [Docker in Docker feature](https://github.com/devcontainers/features/tree/main/src/docker-in-docker), so it runs as a privileged container.
+  * Care **must** be taken as privileged containers can access the host.
     * Using development containers within a virtual machine is recommended to reduce security risks.
   * Although development containers run as an unprivileged **vscode** user, this user has passwordless sudo access.
-  * If possible, rootless docker will be supported in the future to mitigate container breakout risks.
-* Visual Studio Code [remote containers extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers)
+* Visual Studio Code with the [Dev Containers extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers)
 * If an existing local development environment has been configured manually **it is recommended that a backup of it is created before proceeding**.
+
+You do not need to install Node.js, Azure Functions Core Tools or detect-secrets on your own machine, or add anything to its hosts file.
 
 ### Setup GitHub Credential Sharing
 
-Visual Studio Code development containers provide inbuilt support for [accessing git credentials without copying them to the container](https://code.visualstudio.com/docs/remote/containers#_sharing-git-credentials-with-your-container). Ensure that your local environment is set up to allow git credential sharing.
-
-## Create Development Container Build Arguments
-
-The following environment variaables **must** be available to Visual Studio Code **before** the development container is created:
-
-| name | description |
-|------|-------------|
-| PGADMIN_DEFAULT_PASSWORD | Password to access the pgadmin user interface for the application to register Postges database |
-| POSTGRES_PASSWORD | Password for the **postgres** user of the application to register Postges database |
+Visual Studio Code development containers provide inbuilt support for [accessing git credentials without copying them to the container](https://code.visualstudio.com/remote/advancedcontainers/sharing-git-credentials). Ensure that your local environment is set up to allow git credential sharing.
 
 ## Create A Development Container
 
@@ -46,18 +37,18 @@ The following environment variaables **must** be available to Visual Studio Code
     * the code used by the container is located in a Docker volume.
     * use [git SSH URLs](https://docs.github.com/en/get-started/getting-started-with-git/about-remote-repositories) when cloning to ensure compatibility with credential sharing.
 
-Please consult the [Microsoft documentation](https://code.visualstudio.com/docs/remote/containers) for further details.
+Please consult the [Microsoft documentation](https://code.visualstudio.com/docs/devcontainers/containers) for further details.
 
-After a local directory has been selected or a repository URL has been entered it will take several minutes for the containerised development environment to be be created. Internet
+After a local directory has been selected or a repository URL has been entered it will take several minutes for the containerised development environment to be created. Internet
 connection speed is a factor in how long the process takes.
 
 ## Open The Workspace
 
 Open the Visual Studio Code workspace file (bng.code-workspace) in the root of the repository using the **File -> Open Workspace From File...** menu options in Visual Studio Code.
-The workspace provides an easy way to open integrated terminals for runnable applications within the mono repository. Additionally, debug onfigurations are provided for:
+The workspace provides an easy way to open integrated terminals for runnable applications within the mono repository. Additionally, debug configurations are provided for:
 
 * Runnable applications within the mono repository
-  * [azure-functions](../packages/webapp)
+  * [azure-functions](../packages/azure-functions)
   * [webapp](../packages/webapp)
 * Running all Jest unit tests.
 * Running  a single Jest unit test file.
@@ -69,17 +60,31 @@ The workspace provides an easy way to open integrated terminals for runnable app
 * Issue the command **npm test** in the terminal
   * This will take a few minutes due to initialising test doubles for cloud infrastructure where mocking is not practical.
 
-## Populate Application To Register Web Application Secrets
+## Settings And Secrets
 
-Development container creation configures as many environment variables as possible including well known secrets in the public domain that enable
-[Azurite](https://hub.docker.com/_/microsoft-azure-storage-azurite) connectivity.
+**npm run local:install** has already created the settings files and Docker secrets, as described in [Run the service locally](run-locally.md#2-clone-and-configure). They sign you in with a mock of Defra ID and switch on every journey, so you do not need any real credentials.
 
 ## Run Docker Containers Substituting Cloud Infastructure
 
 Issue the command **npm run docker:start-infrastructure** in the terminal used to run the unit tests. It could take several minutes to initialise the containers
 depending on internet connection speed.
 
+## Run The Database Migrations
+
+The first time, and whenever you pull new migrations, issue the following commands in the same terminal:
+
+```sh
+cd packages/database-version-control
+npm run local:cli-up
+```
+
 ## Running Applications In The Development Container
+
+### Application To Register Functions
+
+* Open an Integrated Terminal (**File -> New Terminal** menu options) in the development container.
+* Select **azure-functions** from the list of available terminal options.
+* Issue the command **npm run start** from the terminal. This runs **func start**.
 
 ### Application To Register Web App
 
@@ -87,11 +92,9 @@ depending on internet connection speed.
 * Select **webapp** from the list of available terminal options.
 * Issue the command **npm run local:start** from the terminal.
 
-### Application To Register Functions
+Visual Studio Code forwards port 3000 to your machine. Browse to <http://localhost:3000/signin> to be signed in as "John Smith".
 
-* Open an Integrated Terminal (**File -> New Terminal** menu options) in the development container.
-* Select **azure-functions** from the list of available terminal options.
-* Issue the command **npm run start** from the terminal.
+To run the acceptance tests against the development container, see [Run the acceptance tests](run-locally.md#run-the-acceptance-tests). Run them on your own machine, not in the development container.
 
 ## Development Container Considerations
 
@@ -121,6 +124,8 @@ Debugging a file upload to an Azurite container running in the development conta
 
 Application changes requiring local development environment updates should be applied to the development container automation wherever possible.
 
+When the Node.js version changes, update [.nvmrc](../.nvmrc) and the version of the Node.js feature in [devcontainer.json](../.devcontainer/devcontainer.json) together.
+
 ### Backup Considerations
 
 Pushing to GitHub or backing up regularly is recommended.
@@ -141,14 +146,12 @@ sudo systemctl restart docker
 
 ### Volume Permissions
 
-If volume permissions of containers in the Visual Studio Code development container change unexpectedly, a potential reason could be
-unorderly container shutdown. Restoration of required volume permissions can be achived using standard operating system commands. For example,
-in a Linux environment, issue the following command (substituting the required user ID, group ID and volume path):
+The postgis container runs as the postgres user, which has the user ID 70. Creating the development container gives that user the docker/volumes/postgis directory. If postgis later fails to start with a permissions error, issue the following command from the root of the repository:
 
 ```sh
-sudo chown -R <<user ID>>:<<group ID>> <path/to/volume>
+sudo chown -R 70:70 docker/volumes/postgis
 ```
 
-### Orderely Container Management
+### Orderly Container Management
 
 Please consult the [containerisation](./containerisation.md) documentation.

@@ -1,14 +1,16 @@
 #!/bin/sh
 
-apt-get update -y && apt-get install -y lsb-release apt-utils && apt-get clean all
-# Install the Microsoft package signing key and repository.
-curl -sSL https://packages.microsoft.com/keys/microsoft.asc | gpg --dearmor > packages.microsoft.gpg
-install -o root -g root -m 644 packages.microsoft.gpg /etc/apt/trusted.gpg.d/ && rm packages.microsoft.gpg
-sh -c 'echo "deb [arch=amd64 signed-by=/etc/apt/trusted.gpg.d/packages.microsoft.gpg] https://packages.microsoft.com/debian/$(lsb_release -rs | cut -d'.' -f 1)/prod $(lsb_release -cs) main" > /etc/apt/sources.list.d/dotnetdev.list'
-# Install Nodesource package signing key and the Node.js 16 LTS repository.
-curl -fsSL https://deb.nodesource.com/gpgkey/nodesource.gpg.key | gpg --dearmor > nodesource.gpg
-install -o root -g root -m 644 nodesource.gpg /etc/apt/trusted.gpg.d/ && rm nodesource.gpg
-sh -c 'echo "deb [signed-by=/etc/apt/trusted.gpg.d/nodesource.gpg] https://deb.nodesource.com/node_24.x $(lsb_release -s -c) main" > /etc/apt/sources.list.d/nodesource.list'
-# Install the current versions of Azure Functions Core Tools, Node.js 16 LTS, netcat and python3-venv.
-apt-get update -y && apt-get install azure-functions-core-tools nodejs netcat python3-venv -y
+# Installs Azure Functions Core Tools v4 from the Microsoft package repository, plus netcat and python3-venv.
+# Works on amd64 and arm64 (Apple Silicon) hosts.
+set -e
 
+export DEBIAN_FRONTEND=noninteractive
+apt-get update -y
+apt-get install -y curl lsb-release
+curl -sSLO https://packages.microsoft.com/config/debian/$(lsb_release -rs | cut -d'.' -f 1)/packages-microsoft-prod.deb
+dpkg -i packages-microsoft-prod.deb
+rm packages-microsoft-prod.deb
+apt-get update -y
+apt-get install -y azure-functions-core-tools-4 netcat-openbsd python3-venv
+apt-get clean
+rm -rf /var/lib/apt/lists/*
