@@ -26,9 +26,9 @@
 
 ## Getting started
 
-* [Prerequisites](docs/prerequisites.md)
+* [Run the service locally](docs/run-locally.md): install the tools, start the service and run the acceptance tests on macOS, Linux or WSL
 * [Local Development Quickstart Using Visual Studio Code Development Containers](docs/local-development-quickstart.md)
-* [Configuring And Running An Uncontainerised Local Development Environment Manually](docs/manual-local-development-environment-configuration.md)
+* [Prerequisites](docs/prerequisites.md)
 * [Containerisation](docs/containerisation.md)
 
 Please consult package specific documentation.

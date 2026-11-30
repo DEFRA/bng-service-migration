@@ -2,12 +2,15 @@
 
 ## Build Prerequisites
 
-* Node 16 or above
+[Run the service locally](run-locally.md) has the exact commands to install these on macOS, Linux and WSL.
+
+* Node.js 24.22.1, as set in [.nvmrc](../.nvmrc)
 * Either of:
-  * Rootful Docker 20.x or above and compatible version of Docker Compose
-  * Rootless Docker 20.x or above and compatible version of Docker Compose
-* UNIX based operating system with bash, the nc utility and support for Python3 virtual environments installed
-  * If using Microsoft Windows, you may wish to consider using the [Windows Subsystem For Linux](https://docs.microsoft.com/en-us/windows/wsl/about).
+  * Rootful Docker 20.10 or above with the Docker Compose plugin (the `docker compose` command)
+  * Rootless Docker 20.10 or above with the Docker Compose plugin (the `docker compose` command)
+* Azure Functions Core Tools 4.x
+* macOS or Linux with bash, the nc utility and support for Python3 virtual environments installed
+  * If using Microsoft Windows, use the [Windows Subsystem For Linux](https://learn.microsoft.com/en-us/windows/wsl/about) (WSL 2).
 
 ## Runtime Prerequisites
 
