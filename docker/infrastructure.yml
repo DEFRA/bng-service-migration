@@ -20,6 +20,9 @@ services:
   # ##############################################################################################################
   postgis:
     image: postgis/postgis:16-3.5-alpine
+    # The postgis images are published for amd64 only. Without this, Apple Silicon Macs fail with
+    # "no matching manifest for linux/arm64/v8"; with it, Docker runs the image under emulation.
+    platform: linux/amd64
     user: "postgres"
     ports:
       - "5432:5432"
