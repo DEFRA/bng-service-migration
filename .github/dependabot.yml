@@ -4,5 +4,7 @@ updates:
     directory: "/"
     schedule:
       interval: daily
-    open-pull-requests-limit: 2
+    # Paused during the migration to CDP. 0 stops Dependabot opening version update PRs; it does
+    # not affect PRs that people open. Set it back to 2 to resume them.
+    open-pull-requests-limit: 0
     versioning-strategy: increase
