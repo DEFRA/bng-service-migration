@@ -30,7 +30,7 @@
     "docker:azure:build": "docker compose -f docker/services.build.azure.yml build && docker compose -f docker/services.build.azure.yml push"
   },
   "devDependencies": {
-    "@babel/plugin-transform-modules-commonjs": "^7.23.0",
+    "@babel/plugin-transform-modules-commonjs": "^8.1.4",
     "@babel/preset-env": "^7.23.3",
     "@types/jest": "^29.5.11",
     "babel-jest": "^29.7.0",
