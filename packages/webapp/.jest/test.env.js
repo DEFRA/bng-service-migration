@@ -22,3 +22,7 @@ process.env.ENABLE_ROUTE_SUPPORT_FOR_COMBINED_CASE_JOURNEY='Y'
 process.env.DEFRA_ID_MOCK=false
 process.env.ENABLE_ROUTE_SUPPORT_FOR_COMBINED_CASE_JOURNEY='Y'
 
+// Listen on a port other than 3000, so the unit tests do not clash with the webapp running locally.
+// The unit test server also serves the test backend API, so point the webapp at the same port.
+process.env.PORT='3999'
+process.env.BACKEND_API_BASE_URL=`http://localhost:${process.env.PORT}/test/api/`
