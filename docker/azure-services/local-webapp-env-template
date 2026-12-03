@@ -11,14 +11,24 @@ export MAX_GEOSPATIAL_LAND_BOUNDARY_UPLOAD_MB="50"
 export MAX_METRIC_UPLOAD_MB="50"
 export GOOGLE_TAGMANAGER_ID=""
 export SERVICE_HOME_URL="http://localhost:3000"
+export MAX_GEOSPATIAL_FILE_UPLOAD_MB="1"
+
+# Defra ID (sign in). DEFRA_ID_MOCK replaces Defra ID with a local mock: browse to /signin to be signed in as "John Smith".
+# The MSAL library will not start the webapp unless the five values below it are non-empty, even when the mock is on.
+# They are placeholders, not credentials. Replace them, and set DEFRA_ID_MOCK to "false", only to use a real Defra ID instance.
+export DEFRA_ID_MOCK="true"
+export DEFRA_ID_INSTANCE="https://defra-id-mock.invalid"
+export DEFRA_ID_DOMAIN="defra-id-mock.invalid"
+export DEFRA_ID_POLICY_ID="mock-policy-id"
+export DEFRA_ID_CLIENT_ID="mock-client-id"
+export DEFRA_ID_CLIENT_SECRET="mock-client-secret" # pragma: allowlist secret
 export DEFRA_ID_SESSION_COOKIE_PASSWORD=""
-export DEFRA_ID_POLICY_ID=""
 export DEFRA_ID_SERVICE_ID=""
-export DEFRA_ID_INSTANCE=""
-export DEFRA_ID_DOMAIN=""
-export DEFRA_ID_CLIENT_SECRET=""
-export DEFRA_ID_CLIENT_ID=""
 export DEFRA_ID_REDIRECT_URI=""
 export DEFRA_ID_ACCOUNT_MANAGEMENT_URL=""
-export MAX_GEOSPATIAL_FILE_UPLOAD_MB="1"
-export DEFRA_ID_MOCK=false
+
+# Journeys. Without these flags only the land journey is switched on.
+export ENABLE_ROUTE_SUPPORT_FOR_DEV_JOURNEY="Y"
+export ENABLE_ROUTE_SUPPORT_FOR_CREDIT_ESTIMATION_JOURNEY="Y"
+export ENABLE_ROUTE_SUPPORT_FOR_CREDIT_PURCHASE_JOURNEY="Y"
+export ENABLE_ROUTE_SUPPORT_FOR_COMBINED_CASE_JOURNEY="Y"

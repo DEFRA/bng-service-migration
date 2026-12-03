@@ -1,4 +1,3 @@
-version: "3.9"
 secrets:
   WEBAPP_ENV:
     file: ./secrets/WEBAPP_ENV

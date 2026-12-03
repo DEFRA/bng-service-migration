@@ -1,4 +1,3 @@
-version: "3.9"
 secrets:
   PGADMIN_DEFAULT_PASSWORD:
     file: ./secrets/PGADMIN_DEFAULT_PASSWORD
