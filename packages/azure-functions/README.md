@@ -35,7 +35,7 @@ Prerequisite dependencies used by multiple packages within this repository are d
 | FUNCTIONS_WORKER_RUNTIME | The language worker runtime to load in the function app (**must be node**) | Y |
 | WEBSITE_CONTENTAZUREFILECONNECTIONSTRING | Connection string for storage account where the function app code and configuration are stored in event-driven scaling plans running on Windows | Plan dependent |
 | WEBSITE_CONTENTSHARE | The file path to the function app code and configuration in an event-driven scaling plan on Windows | Plan dependent |
-| WEBSITE_NODE_DEFAULT_VERSION | Default version of Node.js (**must be ~16**) |
+| WEBSITE_NODE_DEFAULT_VERSION | Default version of Node.js (**must be ~24**) |
 | OPERATOR_SB_CONNECTION_STRING | Operator integration tier service bus connection string | Y |
 | POSTGRES_HOST | Postgres host eg localhost | Y |
 | POSTGRES_USER | Postgres user eg postgres | Y |
@@ -47,7 +47,7 @@ Prerequisite dependencies used by multiple packages within this repository are d
 
 ### App settings / environment variables for use with Azurite
 
-When connecting to an [Azurite container](../../docs/containerisation.md/#azure-storage) a [local.settings.json](../../docker/azure-services/local.settings.template.json) template file containing a compatible set of app settings **must** be used as a starting point. This template file:
+When connecting to an [Azurite container](../../docs/containerisation.md/#azure-storage) a [local.settings.json](../../docker/azure-services/local.settings.json.template) template file containing a compatible set of app settings **must** be used as a starting point. This template file:
 
 * excludes all app settings / environment variables providing connecivity to Microsoft Azure services
 * includes app settings / environment variables required to provide connecivity between the Azurite container and:
@@ -55,8 +55,6 @@ When connecting to an [Azurite container](../../docs/containerisation.md/#azure-
   * [GDAL](https://gdal.org/) software called by Azure Functions
 * uses the hostname **azurite** to ensure connectivity to an [Azurite container](../../docs/containerisation.md) when the Azure Functions runtime is used in a containerised environment.
   * When connecting from Azure Functions in a non-containerised local environment, the hostname **azurite** must resolve to the local IP address of the host machine.
-* uses the hostname **azure_services** to ensure connectivity to the [custom container](../../docs/containerisation.md) running the Azure SignalR emulator and Azure functions core tools
-  * When connecting from Azure Functions in a non-containerised local environment, the hostname **azure_services** must resolve to the local IP address of the host machine.
 * contains placeholders for sensitive values (such as those used to provide connectivity to threat screening services).
 
 Run the following NPM script within the directory containing this file or the root directory of the whole mono repository to copy the template file into the directory containing this file.
@@ -68,8 +66,8 @@ npm run local:install
 The copied file is included in the set of files ignored by git.
 
 To reduce the risk of the template file being edited such that sensitive values are included and pushed to version control accidentally, [detect-secrets](https://github.com/Yelp/detect-secrets)
-**must** be installed. If using a [Visual Studio Code development container](../../docs/local-development-quickstart.md), detect-secrets is installed by defsult. If using a local development
-environment built manually, [detect-secrets must be installed manually](../../docs/manual-local-development-environment-configuration.md).
+**must** be installed. If using a [Visual Studio Code development container](../../docs/local-development-quickstart.md), detect-secrets is installed by default. Otherwise,
+[install the detect-secrets git hook](../../docs/run-locally.md#optional-install-the-detect-secrets-git-hook).
 
 Once a copy of the template file is in place and placeholders for sensitive values are populated, the Azure functions can be run with connectivity to Azurite. If connectivity to Microsoft
 Azure infrastructure is requird during local development, the copy of local.settings.json in the same directory as this file must be reconfigured accordingly.
