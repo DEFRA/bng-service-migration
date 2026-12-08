@@ -11,7 +11,7 @@
     "lerna:bootstrap": "lerna bootstrap",
     "lerna:i": "lerna exec npm i",
     "lerna:clean": "lerna clean -y && rm -rf ./node_modules",
-    "lint": "standard",
+    "lint": "standard && eslint --no-eslintrc -c .eslintrc.tests.cjs 'packages/**/__tests__/**/*.js'",
     "unit-test": "bin/run-unit-tests.sh",
     "test": "npm run lint && npm run unit-test",
     "test-single": "jest --testRegex='packages/webapp/src/routes/__tests__/land[/\\\\].*\\.js$'",

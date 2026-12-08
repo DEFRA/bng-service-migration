@@ -13,7 +13,7 @@ describe(url, () => {
     })
 
     it(`should render the ${url.substring(1)} view with conservation selected`, async () => {
-      jest.isolateModules(async () => {
+      await jest.isolateModulesAsync(async () => {
         redisMap.set(constants.redisKeys.LEGAL_AGREEMENT_DOCUMENT_TYPE, '759150001')
         let viewResult, contextResult
         const legalAgreementDetails = require('../../land/legal-agreement-type')
@@ -36,7 +36,7 @@ describe(url, () => {
     })
 
     it(`should render the ${url.substring(1)} view with planning selected`, async () => {
-      jest.isolateModules(async () => {
+      await jest.isolateModulesAsync(async () => {
         redisMap.set(constants.redisKeys.LEGAL_AGREEMENT_DOCUMENT_TYPE, '759150000')
         let viewResult, contextResult
         const legalAgreementDetails = require('../../land/legal-agreement-type')
@@ -59,7 +59,7 @@ describe(url, () => {
     })
 
     it(`should render the ${url.substring(1)} view with dont have selected`, async () => {
-      jest.isolateModules(async () => {
+      await jest.isolateModulesAsync(async () => {
         redisMap.set(constants.redisKeys.LEGAL_AGREEMENT_DOCUMENT_TYPE, '-1')
         let viewResult, contextResult
         const legalAgreementDetails = require('../../land/legal-agreement-type')
@@ -82,7 +82,7 @@ describe(url, () => {
     })
 
     it(`should render the ${url.substring(1)} view with nothing selected`, async () => {
-      jest.isolateModules(async () => {
+      await jest.isolateModulesAsync(async () => {
         redisMap.set(constants.redisKeys.LEGAL_AGREEMENT_DOCUMENT_TYPE, '')
         let viewResult, contextResult
         const legalAgreementDetails = require('../../land/legal-agreement-type')

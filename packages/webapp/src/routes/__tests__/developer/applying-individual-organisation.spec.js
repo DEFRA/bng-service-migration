@@ -19,7 +19,7 @@ describe(url, () => {
     })
 
     it(`should render the ${url.substring(1)} view with individual selected`, async () => {
-      jest.isolateModules(async () => {
+      await jest.isolateModulesAsync(async () => {
         redisMap.set(constants.redisKeys.DEVELOPER_LANDOWNER_TYPE, constants.individualOrOrganisationTypes.INDIVIDUAL)
         let viewResult, contextResult
         const applicationByIndividualOrOganisation = require('../../developer/applying-individual-organisation.js')
@@ -39,7 +39,7 @@ describe(url, () => {
     })
 
     it(`should render the ${url.substring(1)} view with organisation selected`, async () => {
-      jest.isolateModules(async () => {
+      await jest.isolateModulesAsync(async () => {
         redisMap.set(constants.redisKeys.DEVELOPER_LANDOWNER_TYPE, constants.individualOrOrganisationTypes.ORGANISATION)
         let viewResult, contextResult
         const applicationByIndividualOrOganisation = require('../../developer/applying-individual-organisation.js')
