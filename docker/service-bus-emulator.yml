@@ -1,0 +1,29 @@
+services:
+  ##############################################################################################################
+  # Azure Service Bus emulator on port 5672
+  # The functions send submitted applications to Natural England's queues, which are declared in
+  # src/service-bus-emulator/Config.json. Start it with npm run docker:start-service-bus-emulator.
+  # It keeps nothing when it restarts. See docs/service-bus-emulator.md.
+  ##############################################################################################################
+  servicebus-emulator:
+    image: mcr.microsoft.com/azure-messaging/servicebus-emulator:2.0.1
+    ports:
+      - "127.0.0.1:5672:5672"
+      - "127.0.0.1:5300:5300"
+    env_file:
+      - path: ./secrets/SERVICE_BUS_EMULATOR_ENV
+        required: false
+    environment:
+      - SQL_SERVER=servicebus-emulator-sql
+    volumes:
+      - ./src/service-bus-emulator/Config.json:/ServiceBus_Emulator/ConfigFiles/Config.json:ro
+    depends_on:
+      - servicebus-emulator-sql
+
+  # SQL Server, which the emulator uses for storage
+  servicebus-emulator-sql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    platform: linux/amd64
+    env_file:
+      - path: ./secrets/SERVICE_BUS_EMULATOR_ENV
+        required: false
