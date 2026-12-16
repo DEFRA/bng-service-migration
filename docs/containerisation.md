@@ -74,7 +74,7 @@ export DEFRA_ID_REDIRECT_URI=""
 export MAX_GEOSPATIAL_FILE_UPLOAD_MB="1"
 ```
 
-See [Github actions workflow document](../.github/workflows/build.yaml) for build and CI details
+See [the GitHub Actions workflow](../.github/workflows/check.yml) for CI details
 
 ### Development container build process
 
