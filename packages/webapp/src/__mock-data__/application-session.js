@@ -1,5 +1,10 @@
-import Session from './session.js'
-import testApplication from '../__mock-data__/test-application.js'
+/*
+ * CDP Migration
+ * Changes: moved from src/__mocks__
+ */
+
+import Session from '../__test-helpers__/session.js'
+import testApplication from './test-application.js'
 
 const applicationSession = () => {
   const session = new Session()

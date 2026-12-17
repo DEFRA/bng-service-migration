@@ -1,7 +1,7 @@
-import setDeveloperApplicationSession from '../../__mocks__/developer-application-session'
+import setDeveloperApplicationSession from '../../__mock-data__/developer-application-session'
 import developerApplication from '../developer-application'
 import constants from '../constants.js'
-import applicant from '../../__mocks__/applicant'
+import applicant from '../../__mock-data__/applicant'
 
 describe('developer-application', () => {
   it('Creates payload for individual landowner', () => {

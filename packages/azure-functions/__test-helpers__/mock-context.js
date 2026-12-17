@@ -1,3 +1,8 @@
+/*
+ * CDP Migration
+ * Changes: moved from __mocks__
+ */
+
 import { logger } from '@defra/bng-utils-lib'
 
 export default function () {

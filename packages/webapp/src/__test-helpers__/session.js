@@ -1,3 +1,8 @@
+/*
+ * CDP Migration
+ * Changes: moved from src/__mocks__
+ */
+
 // Class to be used to mock the yar session value
 class Session {
   constructor () {

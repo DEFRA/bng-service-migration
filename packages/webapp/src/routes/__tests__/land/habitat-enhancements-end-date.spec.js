@@ -4,7 +4,7 @@
  *   test helpers to start with expect
  */
 
-import Session from '../../../__mocks__/session.js'
+import Session from '../../../__test-helpers__/session.js'
 import { expectGetRequest, expectPostRequest } from '../helpers/server.js'
 import constants from '../../../utils/constants.js'
 import habitatEnhancementsEndDate from '../../land/habitat-enhancements-end-date.js'

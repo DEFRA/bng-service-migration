@@ -1,5 +1,5 @@
 .git*
 .vscode
 local.settings.json
-__mocks__
+__test-helpers__
 **/__tests__

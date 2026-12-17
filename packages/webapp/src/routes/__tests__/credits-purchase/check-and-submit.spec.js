@@ -5,8 +5,8 @@
  */
 
 import { expectGetRequest } from '../helpers/server.js'
-import setCreditsApplicationSession from '../../../__mocks__/credits-application-session.js'
-import applicant from '../../../__mocks__/applicant.js'
+import setCreditsApplicationSession from '../../../__mock-data__/credits-application-session.js'
+import applicant from '../../../__mock-data__/applicant.js'
 import creditsPurchaseConstants from '../../../utils/credits-purchase-constants.js'
 import constants from '../../../utils/constants.js'
 

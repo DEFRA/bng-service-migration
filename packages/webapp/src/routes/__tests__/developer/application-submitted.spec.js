@@ -3,11 +3,11 @@
  * Changes: renamed test helpers to start with expect
  */
 
-import Session from '../../../__mocks__/session.js'
+import Session from '../../../__test-helpers__/session.js'
 import applicationSubmitted from '../../developer/application-submitted.js'
 import constants from '../../../utils/constants.js'
 import { expectGetRequest } from '../helpers/server.js'
-import setDeveloperApplicationSession from '../../../__mocks__/developer-application-session'
+import setDeveloperApplicationSession from '../../../__mock-data__/developer-application-session'
 import paymentConstants from '../../../payment/constants.js'
 import savePayment from '../../../payment/save-payment.js'
 

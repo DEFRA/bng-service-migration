@@ -3,7 +3,7 @@
  * Changes: tests are async and use isolateModulesAsync instead of done
  */
 
-import Session from '../../__mocks__/session.js'
+import Session from '../../__test-helpers__/session.js'
 import constants from '../../utils/constants.js'
 import { getTaskList } from '../task-list-generator.js'
 const testString = '1234'

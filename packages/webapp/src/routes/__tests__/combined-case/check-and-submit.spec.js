@@ -4,9 +4,9 @@
  */
 
 import { expectGetRequest } from '../helpers/server.js'
-import combinedCaseApplicationData from '../../../__mocks__/combined-case-application-data.js'
-import setDeveloperApplicationSession from '../../../__mocks__/combined-case-application-session.js'
-import applicant from '../../../__mocks__/applicant.js'
+import combinedCaseApplicationData from '../../../__mock-data__/combined-case-application-data.js'
+import setDeveloperApplicationSession from '../../../__mock-data__/combined-case-application-session.js'
+import applicant from '../../../__mock-data__/applicant.js'
 import constants from '../../../utils/constants.js'
 import * as taskListUtil from '../../../journey-validation/task-list-generator.js'
 

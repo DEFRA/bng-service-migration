@@ -6,7 +6,7 @@
 
 import { expectGetRequest } from '../helpers/server.js'
 import constants from '../../../utils/constants'
-import Session from '../../../__mocks__/session.js'
+import Session from '../../../__test-helpers__/session.js'
 
 const url = constants.routes.REGISTER_LAND_TASK_LIST
 const session = new Session()

@@ -6,8 +6,8 @@
 import applicationValidation from '../application-validation.js'
 import application from '../application.js'
 import constants from '../../utils/constants.js'
-import applicationSession from '../../__mocks__/application-session.js'
-import applicant from '../../__mocks__/applicant.js'
+import applicationSession from '../../__mock-data__/application-session.js'
+import applicant from '../../__mock-data__/applicant.js'
 
 describe('application-validation', () => {
   describe('validate', () => {

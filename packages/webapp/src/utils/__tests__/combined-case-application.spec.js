@@ -1,7 +1,7 @@
-import setApplicationSession from '../../__mocks__/combined-case-application-session'
+import setApplicationSession from '../../__mock-data__/combined-case-application-session'
 import application from '../combined-case-application.js'
 import constants from '../constants.js'
-import account from '../../__mocks__/applicant.js'
+import account from '../../__mock-data__/applicant.js'
 
 describe('application', () => {
   let session

@@ -1,4 +1,4 @@
-import Session from '../../../__mocks__/session.js'
+import Session from '../../../__test-helpers__/session.js'
 import applicationSubmitted from '../../credits-purchase/application-submitted.js'
 import creditsPurchaseConstants from '../../../utils/credits-purchase-constants.js'
 

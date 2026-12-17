@@ -1,3 +1,8 @@
+/*
+ * CDP Migration
+ * Changes: moved from src/__mocks__
+ */
+
 import application from '../__mock-data__/test-application.js'
 
 // Adds pre auth functionality to server that loads session with mock application data or sessionData object provided from test.

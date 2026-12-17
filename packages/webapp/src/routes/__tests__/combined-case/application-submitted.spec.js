@@ -1,5 +1,5 @@
 import constants from '../../../utils/constants.js'
-import Session from '../../../__mocks__/session.js'
+import Session from '../../../__test-helpers__/session.js'
 import applicationSubmitted from '../../combined-case/application-submitted.js'
 
 const url = constants.routes.COMBINED_CASE_CONFIRMATION

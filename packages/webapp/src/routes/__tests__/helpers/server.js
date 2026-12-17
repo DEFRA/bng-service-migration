@@ -11,7 +11,7 @@ import streamToPromise from 'stream-to-promise'
 import { isUploadComplete } from '@defra/bng-azure-storage-test-utils'
 import { ThreatScreeningError, ValidationError, uploadWrittenConsentErrorCodes, MalwareDetectedError } from '@defra/bng-errors-lib'
 import constants from '../../../utils/constants.js'
-import onPreAuth from '../../../__mocks__/on-pre-auth.js'
+import onPreAuth from '../../../__test-helpers__/on-pre-auth.js'
 
 jest.mock('../../../utils/file-post-process.js')
 

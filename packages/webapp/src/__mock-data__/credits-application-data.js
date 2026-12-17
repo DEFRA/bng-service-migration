@@ -1,3 +1,8 @@
+/*
+ * CDP Migration
+ * Changes: moved from src/__mocks__
+ */
+
 export default {
   'application-type': 'CreditsPurchase',
   'credits-purchase-metric-file-location': '687b3578-04b8-4343-980a-04be6204653d/credits-metric-upload/metric-4.1.xlsm',

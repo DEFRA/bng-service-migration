@@ -4,8 +4,8 @@
  */
 
 import { expectGetRequest } from '../helpers/server.js'
-import setDeveloperApplicationSession from '../../../__mocks__/developer-application-session.js'
-import applicant from '../../../__mocks__/applicant.js'
+import setDeveloperApplicationSession from '../../../__mock-data__/developer-application-session.js'
+import applicant from '../../../__mock-data__/applicant.js'
 import constants from '../../../utils/constants.js'
 
 const matchAllocationSummary = require('../../combined-case/match-allocation-summary.js').default

@@ -1,3 +1,8 @@
+/*
+ * CDP Migration
+ * Changes: moved from src/__mocks__
+ */
+
 export default {
   'application-reference': '',
   'is-agent': 'yes',

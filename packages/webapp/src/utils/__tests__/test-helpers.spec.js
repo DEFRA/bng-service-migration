@@ -24,7 +24,7 @@ import {
   isAgentAndNotLandowner, extractAllocationHabitatsByGainSiteNumber
 } from '../helpers.js'
 
-import Session from '../../__mocks__/session.js'
+import Session from '../../__test-helpers__/session.js'
 import constants from '../constants.js'
 
 describe('helpers file', () => {

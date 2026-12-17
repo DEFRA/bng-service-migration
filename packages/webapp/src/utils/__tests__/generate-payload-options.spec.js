@@ -1,3 +1,8 @@
+/*
+ * CDP Migration
+ * Changes: toThrow replaces toThrowError
+ */
+
 import { generatePayloadOptions } from '../generate-payload-options'
 
 describe('generatePayloadOptions', () => {
@@ -16,6 +21,6 @@ describe('generatePayloadOptions', () => {
     const request = { path: '/test' }
     const h = {}
     const err = { output: { statusCode: 500 } }
-    expect(() => result.payload.failAction(request, h, err)).toThrowError()
+    expect(() => result.payload.failAction(request, h, err)).toThrow()
   })
 })

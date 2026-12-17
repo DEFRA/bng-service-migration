@@ -5,7 +5,7 @@
 
 import constants from '../../../utils/constants.js'
 import changeRegistrationMetric from '../../combined-case/change-registration-metric.js'
-import applicationSession from '../../../__mocks__/application-session.js'
+import applicationSession from '../../../__mock-data__/application-session.js'
 import { expectGetRequest } from '../helpers/server.js'
 const url = constants.routes.COMBINED_CASE_CHANGE_REGISTRATION_METRIC
 

@@ -1,4 +1,4 @@
-import Session from '../../__mocks__/session.js'
+import Session from '../../__test-helpers__/session.js'
 import { setPayment, getPayment } from '../payment-session.js'
 
 const payment = {
