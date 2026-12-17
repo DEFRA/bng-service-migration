@@ -1,3 +1,8 @@
+/*
+ * CDP Migration
+ * Changes: tests are async and use isolateModulesAsync instead of done
+ */
+
 import Session from '../../__mocks__/session.js'
 import constants from '../../utils/constants.js'
 import { getTaskList } from '../task-list-generator.js'
@@ -111,55 +116,38 @@ const initialTaskInfo = {
 }
 
 describe('journey validation task list', () => {
-  it('Empty session should generate initial task list for registation journey', done => {
-    jest.isolateModules(async () => {
-      try {
-        const taskInfo = getTaskList(constants.applicationTypes.REGISTRATION, session)
-        expect(taskInfo).toMatchObject(initialTaskInfo)
-        done()
-      } catch (err) {
-        done(err)
-      }
+  it('Empty session should generate initial task list for registation journey', async () => {
+    await jest.isolateModulesAsync(async () => {
+      const taskInfo = getTaskList(constants.applicationTypes.REGISTRATION, session)
+      expect(taskInfo).toMatchObject(initialTaskInfo)
     })
   })
 
-  it('Session data for task should show status as IN PROGRESS', done => {
-    jest.isolateModules(async () => {
-      try {
-        session.reset()
-        session.set(constants.redisKeys.LAND_BOUNDARY_LOCATION, testString)
-        session.set(constants.redisKeys.LAND_BOUNDARY_FILE_SIZE, testString)
-        session.set(constants.redisKeys.LAND_BOUNDARY_FILE_TYPE, testString)
-        session.set(constants.redisKeys.LAND_BOUNDARY_CHECKED, 'yes')
+  it('Session data for task should show status as IN PROGRESS', async () => {
+    await jest.isolateModulesAsync(async () => {
+      session.reset()
+      session.set(constants.redisKeys.LAND_BOUNDARY_LOCATION, testString)
+      session.set(constants.redisKeys.LAND_BOUNDARY_FILE_SIZE, testString)
+      session.set(constants.redisKeys.LAND_BOUNDARY_FILE_TYPE, testString)
+      session.set(constants.redisKeys.LAND_BOUNDARY_CHECKED, 'yes')
 
-        const taskInfo = getTaskList(constants.applicationTypes.REGISTRATION, session)
-        expect(taskInfo.taskList[1].items[1].status.tag.html).toContain(statusForDisplay(constants.IN_PROGRESS_REGISTRATION_TASK_STATUS))
-
-        done()
-      } catch (err) {
-        done(err)
-      }
+      const taskInfo = getTaskList(constants.applicationTypes.REGISTRATION, session)
+      expect(taskInfo.taskList[1].items[1].status.tag.html).toContain(statusForDisplay(constants.IN_PROGRESS_REGISTRATION_TASK_STATUS))
     })
   })
 
-  it('All session data for task should show status as COMPLETE', done => {
-    jest.isolateModules(async () => {
-      try {
-        session.reset()
-        session.set(constants.redisKeys.LAND_BOUNDARY_LOCATION, testString)
-        session.set(constants.redisKeys.LAND_BOUNDARY_FILE_SIZE, testString)
-        session.set(constants.redisKeys.LAND_BOUNDARY_FILE_TYPE, testString)
-        session.set(constants.redisKeys.LAND_BOUNDARY_CHECKED, 'yes')
-        session.set(constants.redisKeys.LAND_BOUNDARY_GRID_REFERENCE, testString)
-        session.set(constants.redisKeys.LAND_BOUNDARY_HECTARES, testString)
+  it('All session data for task should show status as COMPLETE', async () => {
+    await jest.isolateModulesAsync(async () => {
+      session.reset()
+      session.set(constants.redisKeys.LAND_BOUNDARY_LOCATION, testString)
+      session.set(constants.redisKeys.LAND_BOUNDARY_FILE_SIZE, testString)
+      session.set(constants.redisKeys.LAND_BOUNDARY_FILE_TYPE, testString)
+      session.set(constants.redisKeys.LAND_BOUNDARY_CHECKED, 'yes')
+      session.set(constants.redisKeys.LAND_BOUNDARY_GRID_REFERENCE, testString)
+      session.set(constants.redisKeys.LAND_BOUNDARY_HECTARES, testString)
 
-        const taskInfo = getTaskList(constants.applicationTypes.REGISTRATION, session)
-        expect(taskInfo.taskList[1].items[1].status.html).toContain(statusForDisplay(constants.COMPLETE_REGISTRATION_TASK_STATUS))
-
-        done()
-      } catch (err) {
-        done(err)
-      }
+      const taskInfo = getTaskList(constants.applicationTypes.REGISTRATION, session)
+      expect(taskInfo.taskList[1].items[1].status.html).toContain(statusForDisplay(constants.COMPLETE_REGISTRATION_TASK_STATUS))
     })
   })
 })

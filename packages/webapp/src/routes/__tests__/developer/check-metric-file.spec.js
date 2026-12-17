@@ -1,3 +1,8 @@
+/*
+ * CDP Migration
+ * Changes: tests are async and use isolateModulesAsync instead of done
+ */
+
 import constants from '../../../utils/constants.js'
 import { submitGetRequest, submitPostRequest } from '../helpers/server.js'
 
@@ -62,34 +67,29 @@ describe(url, () => {
       }
     })
 
-    it('should allow an alternative metric file to be uploaded ', (done) => {
-      jest.isolateModules(async () => {
-        try {
-          let viewResult
-          const checkMetricFile = require('../../developer/check-metric-file.js')
-          redisMap.set(constants.redisKeys.DEVELOPER_METRIC_LOCATION, mockFileLocation)
-          postOptions.payload.checkUploadMetric = constants.confirmLandBoundaryOptions.NO
-          const request = {
-            yar: redisMap,
-            payload: {
-              checkUploadMetric: constants.confirmLandBoundaryOptions.NO
-            }
+    it('should allow an alternative metric file to be uploaded ', async () => {
+      await jest.isolateModulesAsync(async () => {
+        let viewResult
+        const checkMetricFile = require('../../developer/check-metric-file.js')
+        redisMap.set(constants.redisKeys.DEVELOPER_METRIC_LOCATION, mockFileLocation)
+        postOptions.payload.checkUploadMetric = constants.confirmLandBoundaryOptions.NO
+        const request = {
+          yar: redisMap,
+          payload: {
+            checkUploadMetric: constants.confirmLandBoundaryOptions.NO
           }
-          const h = {
-            redirect: (view) => {
-              viewResult = view
-            },
-            view: (view) => {
-              viewResult = view
-            }
-          }
-          await checkMetricFile.default[1].handler(request, h)
-
-          expect(viewResult).toEqual(constants.routes.DEVELOPER_BNG_NUMBER)
-          done()
-        } catch (err) {
-          done(err)
         }
+        const h = {
+          redirect: (view) => {
+            viewResult = view
+          },
+          view: (view) => {
+            viewResult = view
+          }
+        }
+        await checkMetricFile.default[1].handler(request, h)
+
+        expect(viewResult).toEqual(constants.routes.DEVELOPER_BNG_NUMBER)
       })
     })
 

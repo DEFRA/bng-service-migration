@@ -1,3 +1,8 @@
+/*
+ * CDP Migration
+ * Changes: removed async from setTimeout callbacks that await nothing
+ */
+
 describe('The logger', () => {
   const timeout = 1000
   it('should be configured to log at warning level and above by default', done => {
@@ -22,7 +27,7 @@ describe('The logger', () => {
         process.env.LOG_LEVEL = 'info'
         const logger = require('../logger.js')
         // Finishing the test in setImmediate is not long enough to conclude async operations
-        setTimeout(async () => {
+        setTimeout(() => {
           expect(logger.default.level).toEqual('info')
           done()
         }, timeout)
@@ -41,7 +46,7 @@ describe('The logger', () => {
         process.env.NODE_ENV = 'development'
         const logger = require('../logger.js')
         // Finishing the test in setImmediate is not long enough to conclude async operations
-        setTimeout(async () => {
+        setTimeout(() => {
           expect(logger.default.level).toEqual('warn')
           done()
         }, timeout)

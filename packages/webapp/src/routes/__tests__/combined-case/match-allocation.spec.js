@@ -1,3 +1,8 @@
+/*
+ * CDP Migration
+ * Changes: tests are async and use isolateModulesAsync instead of done
+ */
+
 import constants from '../../../utils/constants.js'
 
 const url = '/combined-case/match-allocation'
@@ -27,29 +32,24 @@ describe(url, () => {
       redisMap = new Map()
     })
 
-    it('should redirect to tasklist', (done) => {
-      jest.isolateModules(async () => {
-        try {
-          let viewResult
-          const checkMetricFile = require('../../combined-case/match-allocation.js')
-          const request = {
-            yar: redisMap,
-            payload: {}
-          }
-          const h = {
-            redirect: (view) => {
-              viewResult = view
-            },
-            view: (view) => {
-              viewResult = view
-            }
-          }
-          await checkMetricFile.default[1].handler(request, h)
-          expect(viewResult).toEqual(constants.routes.COMBINED_CASE_TASK_LIST)
-          done()
-        } catch (err) {
-          done(err)
+    it('should redirect to tasklist', async () => {
+      await jest.isolateModulesAsync(async () => {
+        let viewResult
+        const checkMetricFile = require('../../combined-case/match-allocation.js')
+        const request = {
+          yar: redisMap,
+          payload: {}
         }
+        const h = {
+          redirect: (view) => {
+            viewResult = view
+          },
+          view: (view) => {
+            viewResult = view
+          }
+        }
+        await checkMetricFile.default[1].handler(request, h)
+        expect(viewResult).toEqual(constants.routes.COMBINED_CASE_TASK_LIST)
       })
     })
   })

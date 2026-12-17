@@ -1,3 +1,8 @@
+/*
+ * CDP Migration
+ * Changes: tests are async and use isolateModulesAsync instead of done
+ */
+
 import Session from '../../../__mocks__/session.js'
 import constants from '../../../utils/constants.js'
 import { submitGetRequest, submitPostRequest } from '../helpers/server.js'
@@ -45,65 +50,55 @@ describe(url, () => {
     it('should detect an invalid response from user', async () => {
       await submitPostRequest(postOptions, 500, sessionData)
     })
-    it('Ensure page uses referer if is set on post and grid reference is present', done => {
-      jest.isolateModules(async () => {
-        try {
-          const postHandler = checkLandBoundaryFile[1].handler
-          const session = new Session()
-          session.set(constants.redisKeys.REFERER, constants.routes.CHECK_AND_SUBMIT)
-          session.set(constants.redisKeys.LAND_BOUNDARY_GRID_REFERENCE, 'ST123456')
-          session.set(constants.redisKeys.APPLICATION_TYPE, constants.applicationTypes.REGISTRATION)
-          const payload = {
-            checkLandBoundary: 'yes'
-          }
-          let viewArgs = ''
-          let redirectArgs = ''
-          const h = {
-            view: (...args) => {
-              viewArgs = args
-            },
-            redirect: (...args) => {
-              redirectArgs = args
-            }
-          }
-
-          await postHandler({ payload, yar: session, path: checkLandBoundaryFile[1].path }, h)
-          expect(viewArgs).toEqual('')
-          expect(redirectArgs[0]).toEqual(constants.routes.CHECK_AND_SUBMIT)
-          done()
-        } catch (err) {
-          done(err)
+    it('Ensure page uses referer if is set on post and grid reference is present', async () => {
+      await jest.isolateModulesAsync(async () => {
+        const postHandler = checkLandBoundaryFile[1].handler
+        const session = new Session()
+        session.set(constants.redisKeys.REFERER, constants.routes.CHECK_AND_SUBMIT)
+        session.set(constants.redisKeys.LAND_BOUNDARY_GRID_REFERENCE, 'ST123456')
+        session.set(constants.redisKeys.APPLICATION_TYPE, constants.applicationTypes.REGISTRATION)
+        const payload = {
+          checkLandBoundary: 'yes'
         }
+        let viewArgs = ''
+        let redirectArgs = ''
+        const h = {
+          view: (...args) => {
+            viewArgs = args
+          },
+          redirect: (...args) => {
+            redirectArgs = args
+          }
+        }
+
+        await postHandler({ payload, yar: session, path: checkLandBoundaryFile[1].path }, h)
+        expect(viewArgs).toEqual('')
+        expect(redirectArgs[0]).toEqual(constants.routes.CHECK_AND_SUBMIT)
       })
     })
-    it('Ensure page doesn\'t use referer if grid reference is missing', done => {
-      jest.isolateModules(async () => {
-        try {
-          const postHandler = checkLandBoundaryFile[1].handler
-          const session = new Session()
-          session.set(constants.redisKeys.REFERER, constants.routes.CHECK_AND_SUBMIT)
-          session.set(constants.redisKeys.APPLICATION_TYPE, constants.applicationTypes.REGISTRATION)
-          const payload = {
-            checkLandBoundary: 'yes'
-          }
-          let viewArgs = ''
-          let redirectArgs = ''
-          const h = {
-            view: (...args) => {
-              viewArgs = args
-            },
-            redirect: (...args) => {
-              redirectArgs = args
-            }
-          }
-
-          await postHandler({ payload, yar: session, path: checkLandBoundaryFile[1].path }, h)
-          expect(viewArgs).toEqual('')
-          expect(redirectArgs[0]).toEqual(constants.routes.ADD_GRID_REFERENCE)
-          done()
-        } catch (err) {
-          done(err)
+    it('Ensure page doesn\'t use referer if grid reference is missing', async () => {
+      await jest.isolateModulesAsync(async () => {
+        const postHandler = checkLandBoundaryFile[1].handler
+        const session = new Session()
+        session.set(constants.redisKeys.REFERER, constants.routes.CHECK_AND_SUBMIT)
+        session.set(constants.redisKeys.APPLICATION_TYPE, constants.applicationTypes.REGISTRATION)
+        const payload = {
+          checkLandBoundary: 'yes'
         }
+        let viewArgs = ''
+        let redirectArgs = ''
+        const h = {
+          view: (...args) => {
+            viewArgs = args
+          },
+          redirect: (...args) => {
+            redirectArgs = args
+          }
+        }
+
+        await postHandler({ payload, yar: session, path: checkLandBoundaryFile[1].path }, h)
+        expect(viewArgs).toEqual('')
+        expect(redirectArgs[0]).toEqual(constants.routes.ADD_GRID_REFERENCE)
       })
     })
   })

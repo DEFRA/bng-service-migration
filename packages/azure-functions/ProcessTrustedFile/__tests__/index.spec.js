@@ -1,3 +1,8 @@
+/*
+ * CDP Migration
+ * Changes: tests are async and use isolateModulesAsync instead of done
+ */
+
 import processTrustedFile from '../index.mjs'
 import { getContext } from '../../.jest/setup.js'
 import { Readable } from 'stream'
@@ -11,131 +16,111 @@ const CREDITS_PURCHASE_METRIC_UPLOAD_TYPE = 'credits-metric-upload'
 const LOJ_METRIC_UPLOAD_TYPE = 'metric-upload'
 
 describe('Trusted file processing', () => {
-  it('should process a known metric file.', done => {
-    performValidMetricFileProcessingTest(METRIC_FILE_EXTENSION, done)
+  it('should process a known metric file.', async () => {
+    await performValidMetricFileProcessingTest(METRIC_FILE_EXTENSION)
   })
 
-  it('should process a known developer metric file. ', done => {
-    performDeveloperValidMetricFileProcessingTest(METRIC_FILE_EXTENSION, done)
+  it('should process a known developer metric file. ', async () => {
+    await performDeveloperValidMetricFileProcessingTest(METRIC_FILE_EXTENSION)
   })
 
-  it('should process a known credits metric file. ', done => {
-    performCreditsValidMetricFileProcessingTest(METRIC_FILE_EXTENSION, done)
+  it('should process a known credits metric file. ', async () => {
+    await performCreditsValidMetricFileProcessingTest(METRIC_FILE_EXTENSION)
   })
 
-  it('should not process an unsupported file type.', done => {
-    jest.isolateModules(async () => {
-      try {
-        const filename = 'mock-data.json'
-        const userId = 'mockSessionId'
-        const uploadType = 'unknown-upload-type'
-        const expectedRes = {
-          status: 400,
-          body: {
-            code: 'UNKNOWN-UPLOAD-TYPE',
-            uploadType
-          }
+  it('should not process an unsupported file type.', async () => {
+    await jest.isolateModulesAsync(async () => {
+      const filename = 'mock-data.json'
+      const userId = 'mockSessionId'
+      const uploadType = 'unknown-upload-type'
+      const expectedRes = {
+        status: 400,
+        body: {
+          code: 'UNKNOWN-UPLOAD-TYPE',
+          uploadType
         }
-        const req = {
-          body: {
-            uploadType,
-            location: `${userId}/mockUploadType/${filename}`
-          }
+      }
+      const req = {
+        body: {
+          uploadType,
+          location: `${userId}/mockUploadType/${filename}`
         }
-
-        await processTrustedFile(getContext(), req)
-        expect(getContext().res.status).toEqual(400)
-        expect(getContext().res.body).toStrictEqual(expectedRes.body)
-        done()
-      } catch (e) {
-        done(e)
       }
+
+      await processTrustedFile(getContext(), req)
+      expect(getContext().res.status).toEqual(400)
+      expect(getContext().res.body).toStrictEqual(expectedRes.body)
     })
   })
 
-  it('Should process a trusted LOJ metric file', done => {
-    jest.isolateModules(async () => {
-      try {
-        const context = getContext()
-        blobStorageConnector.downloadStreamIfExists = jest.fn().mockImplementation(async () => {
-          const readStream = fs.createReadStream('packages/azure-functions/ProcessTrustedFile/__mock-data__/metric-file/metric-4.0.2.xlsm')
-          const readableStream = Readable.from(readStream)
-          return {
-            readableStreamBody: readableStream
-          }
-        })
-        await processTrustedFile(context, {
-          body: {
-            uploadType: LOJ_METRIC_UPLOAD_TYPE,
-            location: 'test',
-            containerName: 'test'
-          }
-        })
-        expect(blobStorageConnector.downloadStreamIfExists).toHaveBeenCalled()
-        expect(context.res.status).toEqual(200)
-        expect(context.res.body).toBeDefined()
-        done()
-      } catch (err) {
-        done(err)
-      }
+  it('Should process a trusted LOJ metric file', async () => {
+    await jest.isolateModulesAsync(async () => {
+      const context = getContext()
+      blobStorageConnector.downloadStreamIfExists = jest.fn().mockImplementation(async () => {
+        const readStream = fs.createReadStream('packages/azure-functions/ProcessTrustedFile/__mock-data__/metric-file/metric-4.0.2.xlsm')
+        const readableStream = Readable.from(readStream)
+        return {
+          readableStreamBody: readableStream
+        }
+      })
+      await processTrustedFile(context, {
+        body: {
+          uploadType: LOJ_METRIC_UPLOAD_TYPE,
+          location: 'test',
+          containerName: 'test'
+        }
+      })
+      expect(blobStorageConnector.downloadStreamIfExists).toHaveBeenCalled()
+      expect(context.res.status).toEqual(200)
+      expect(context.res.body).toBeDefined()
     })
   })
 
-  it('Should process a trusted developer metric file', done => {
-    jest.isolateModules(async () => {
-      try {
-        const context = getContext()
-        blobStorageConnector.downloadStreamIfExists = jest.fn().mockImplementation(async () => {
-          const readStream = fs.createReadStream('packages/azure-functions/ProcessTrustedFile/__mock-data__/metric-file/metric-4.0.2.xlsm')
-          const readableStream = Readable.from(readStream)
-          return {
-            readableStreamBody: readableStream
-          }
-        })
-        await processTrustedFile(context, {
-          body: {
-            uploadType: DEVELOPER_METRIC_UPLOAD_TYPE,
-            location: 'test',
-            containerName: 'test'
-          }
-        })
+  it('Should process a trusted developer metric file', async () => {
+    await jest.isolateModulesAsync(async () => {
+      const context = getContext()
+      blobStorageConnector.downloadStreamIfExists = jest.fn().mockImplementation(async () => {
+        const readStream = fs.createReadStream('packages/azure-functions/ProcessTrustedFile/__mock-data__/metric-file/metric-4.0.2.xlsm')
+        const readableStream = Readable.from(readStream)
+        return {
+          readableStreamBody: readableStream
+        }
+      })
+      await processTrustedFile(context, {
+        body: {
+          uploadType: DEVELOPER_METRIC_UPLOAD_TYPE,
+          location: 'test',
+          containerName: 'test'
+        }
+      })
 
-        expect(blobStorageConnector.downloadStreamIfExists).toHaveBeenCalled()
-        expect(context.res.status).toEqual(200)
-        expect(context.res.body).toBeDefined()
-        done()
-      } catch (err) {
-        done(err)
-      }
+      expect(blobStorageConnector.downloadStreamIfExists).toHaveBeenCalled()
+      expect(context.res.status).toEqual(200)
+      expect(context.res.body).toBeDefined()
     })
   })
 
-  it('Should process a trusted credits metric file', done => {
-    jest.isolateModules(async () => {
-      try {
-        const context = getContext()
-        blobStorageConnector.downloadStreamIfExists = jest.fn().mockImplementation(async () => {
-          const readStream = fs.createReadStream('packages/azure-functions/ProcessTrustedFile/__mock-data__/metric-file/metric-4.0.2.xlsm')
-          const readableStream = Readable.from(readStream)
-          return {
-            readableStreamBody: readableStream
-          }
-        })
-        await processTrustedFile(context, {
-          body: {
-            uploadType: CREDITS_PURCHASE_METRIC_UPLOAD_TYPE,
-            location: 'test',
-            containerName: 'test'
-          }
-        })
+  it('Should process a trusted credits metric file', async () => {
+    await jest.isolateModulesAsync(async () => {
+      const context = getContext()
+      blobStorageConnector.downloadStreamIfExists = jest.fn().mockImplementation(async () => {
+        const readStream = fs.createReadStream('packages/azure-functions/ProcessTrustedFile/__mock-data__/metric-file/metric-4.0.2.xlsm')
+        const readableStream = Readable.from(readStream)
+        return {
+          readableStreamBody: readableStream
+        }
+      })
+      await processTrustedFile(context, {
+        body: {
+          uploadType: CREDITS_PURCHASE_METRIC_UPLOAD_TYPE,
+          location: 'test',
+          containerName: 'test'
+        }
+      })
 
-        expect(blobStorageConnector.downloadStreamIfExists).toHaveBeenCalled()
-        expect(context.res.status).toEqual(200)
-        expect(context.res.body).toBeDefined()
-        done()
-      } catch (err) {
-        done(err)
-      }
+      expect(blobStorageConnector.downloadStreamIfExists).toHaveBeenCalled()
+      expect(context.res.status).toEqual(200)
+      expect(context.res.body).toBeDefined()
     })
   })
 })
@@ -190,68 +175,53 @@ const buildConfig = (fileExtension, uploadType, epsg) => {
   return config
 }
 
-const performValidMetricFileProcessingTest = (fileExtension, done) => {
-  jest.isolateModules(async () => {
-    try {
-      const testConfig = buildConfig(fileExtension, 'metric-upload')
-      blobStorageConnector.downloadStreamIfExists = jest.fn().mockImplementation(async () => {
-        const readStream = fs.createReadStream('packages/azure-functions/ProcessTrustedFile/__mock-data__/metric-file/metric-4.0.2.xlsm')
-        const readableStream = Readable.from(readStream)
-        return {
-          readableStreamBody: readableStream
-        }
-      })
-      await processTrustedFile(getContext(), testConfig.req)
+const performValidMetricFileProcessingTest = async (fileExtension) => {
+  await jest.isolateModulesAsync(async () => {
+    const testConfig = buildConfig(fileExtension, 'metric-upload')
+    blobStorageConnector.downloadStreamIfExists = jest.fn().mockImplementation(async () => {
+      const readStream = fs.createReadStream('packages/azure-functions/ProcessTrustedFile/__mock-data__/metric-file/metric-4.0.2.xlsm')
+      const readableStream = Readable.from(readStream)
+      return {
+        readableStreamBody: readableStream
+      }
+    })
+    await processTrustedFile(getContext(), testConfig.req)
 
-      expect(getContext().res.status).toEqual(200)
-      expect(JSON.parse(getContext().res.body)).toBeDefined()
-      done()
-    } catch (e) {
-      done(e)
-    }
+    expect(getContext().res.status).toEqual(200)
+    expect(JSON.parse(getContext().res.body)).toBeDefined()
   })
 }
 
-const performDeveloperValidMetricFileProcessingTest = (fileExtension, done) => {
-  jest.isolateModules(async () => {
-    try {
-      const testConfig = buildConfig(fileExtension, DEVELOPER_METRIC_UPLOAD_TYPE)
-      blobStorageConnector.downloadStreamIfExists = jest.fn().mockImplementation(async () => {
-        const readStream = fs.createReadStream('packages/azure-functions/ProcessTrustedFile/__mock-data__/metric-file/metric-4.0.2.xlsm')
-        const readableStream = Readable.from(readStream)
-        return {
-          readableStreamBody: readableStream
-        }
-      })
-      await processTrustedFile(getContext(), testConfig.req)
+const performDeveloperValidMetricFileProcessingTest = async (fileExtension) => {
+  await jest.isolateModulesAsync(async () => {
+    const testConfig = buildConfig(fileExtension, DEVELOPER_METRIC_UPLOAD_TYPE)
+    blobStorageConnector.downloadStreamIfExists = jest.fn().mockImplementation(async () => {
+      const readStream = fs.createReadStream('packages/azure-functions/ProcessTrustedFile/__mock-data__/metric-file/metric-4.0.2.xlsm')
+      const readableStream = Readable.from(readStream)
+      return {
+        readableStreamBody: readableStream
+      }
+    })
+    await processTrustedFile(getContext(), testConfig.req)
 
-      expect(getContext().res.status).toEqual(200)
-      expect(JSON.parse(getContext().res.body)).toBeDefined()
-      done()
-    } catch (e) {
-      done(e)
-    }
+    expect(getContext().res.status).toEqual(200)
+    expect(JSON.parse(getContext().res.body)).toBeDefined()
   })
 }
 
-const performCreditsValidMetricFileProcessingTest = (fileExtension, done) => {
-  jest.isolateModules(async () => {
-    try {
-      const testConfig = buildConfig(fileExtension, CREDITS_PURCHASE_METRIC_UPLOAD_TYPE)
-      blobStorageConnector.downloadStreamIfExists = jest.fn().mockImplementation(async () => {
-        const readStream = fs.createReadStream('packages/azure-functions/ProcessTrustedFile/__mock-data__/metric-file/metric-4.0.2.xlsm')
-        const readableStream = Readable.from(readStream)
-        return {
-          readableStreamBody: readableStream
-        }
-      })
-      await processTrustedFile(getContext(), testConfig.req)
+const performCreditsValidMetricFileProcessingTest = async (fileExtension) => {
+  await jest.isolateModulesAsync(async () => {
+    const testConfig = buildConfig(fileExtension, CREDITS_PURCHASE_METRIC_UPLOAD_TYPE)
+    blobStorageConnector.downloadStreamIfExists = jest.fn().mockImplementation(async () => {
+      const readStream = fs.createReadStream('packages/azure-functions/ProcessTrustedFile/__mock-data__/metric-file/metric-4.0.2.xlsm')
+      const readableStream = Readable.from(readStream)
+      return {
+        readableStreamBody: readableStream
+      }
+    })
+    await processTrustedFile(getContext(), testConfig.req)
 
-      expect(getContext().res.status).toEqual(200)
-      expect(JSON.parse(getContext().res.body)).toBeDefined()
-      done()
-    } catch (e) {
-      done(e)
-    }
+    expect(getContext().res.status).toEqual(200)
+    expect(JSON.parse(getContext().res.body)).toBeDefined()
   })
 }

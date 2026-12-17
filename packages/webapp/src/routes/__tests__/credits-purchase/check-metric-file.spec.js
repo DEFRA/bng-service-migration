@@ -1,3 +1,8 @@
+/*
+ * CDP Migration
+ * Changes: tests are async and use isolateModulesAsync instead of done
+ */
+
 import creditsPurchaseConstants from '../../../utils/credits-purchase-constants.js'
 import { submitPostRequest } from '../helpers/server.js'
 
@@ -55,40 +60,35 @@ describe(url, () => {
       }
     })
 
-    it('should allow an alternative metric file to be uploaded ', (done) => {
-      jest.isolateModules(async () => {
-        try {
-          let viewResult
-          const checkMetricFile = require('../../credits-purchase/check-metric-file.js')
-          redisMap.set(creditsPurchaseConstants.redisKeys.CREDITS_PURCHASE_METRIC_LOCATION, mockFileLocation)
-          postOptions.payload.checkUploadMetric = creditsPurchaseConstants.creditsCheckUploadMetric.NO
-          const request = {
-            yar: redisMap,
-            payload: {
-              checkUploadMetric: creditsPurchaseConstants.creditsCheckUploadMetric.NO
-            }
+    it('should allow an alternative metric file to be uploaded ', async () => {
+      await jest.isolateModulesAsync(async () => {
+        let viewResult
+        const checkMetricFile = require('../../credits-purchase/check-metric-file.js')
+        redisMap.set(creditsPurchaseConstants.redisKeys.CREDITS_PURCHASE_METRIC_LOCATION, mockFileLocation)
+        postOptions.payload.checkUploadMetric = creditsPurchaseConstants.creditsCheckUploadMetric.NO
+        const request = {
+          yar: redisMap,
+          payload: {
+            checkUploadMetric: creditsPurchaseConstants.creditsCheckUploadMetric.NO
           }
-          const h = {
-            redirect: (view) => {
-              viewResult = view
-            },
-            view: (view) => {
-              viewResult = view
-            }
-          }
-          const { blobStorageConnector } = require('@defra/bng-connectors-lib')
-          const spy = jest.spyOn(blobStorageConnector, 'deleteBlobIfExists')
-          await checkMetricFile.default[1].handler(request, h)
-          expect(viewResult).toEqual(creditsPurchaseConstants.routes.CREDITS_PURCHASE_UPLOAD_METRIC)
-          expect(spy).toHaveBeenCalledWith({
-            containerName: 'customer-uploads',
-            blobName: mockFileLocation
-          })
-          expect(spy).toHaveBeenCalledTimes(1)
-          done()
-        } catch (err) {
-          done(err)
         }
+        const h = {
+          redirect: (view) => {
+            viewResult = view
+          },
+          view: (view) => {
+            viewResult = view
+          }
+        }
+        const { blobStorageConnector } = require('@defra/bng-connectors-lib')
+        const spy = jest.spyOn(blobStorageConnector, 'deleteBlobIfExists')
+        await checkMetricFile.default[1].handler(request, h)
+        expect(viewResult).toEqual(creditsPurchaseConstants.routes.CREDITS_PURCHASE_UPLOAD_METRIC)
+        expect(spy).toHaveBeenCalledWith({
+          containerName: 'customer-uploads',
+          blobName: mockFileLocation
+        })
+        expect(spy).toHaveBeenCalledTimes(1)
       })
     })
 

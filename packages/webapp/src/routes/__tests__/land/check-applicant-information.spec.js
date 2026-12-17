@@ -1,3 +1,8 @@
+/*
+ * CDP Migration
+ * Changes: tests are async and use isolateModulesAsync instead of done
+ */
+
 import { submitGetRequest } from '../helpers/server.js'
 import constants from '../../../utils/constants.js'
 import checkApplicantInfoDetails from '../../land/check-applicant-information.js'
@@ -153,25 +158,20 @@ describe(url, () => {
     })
   })
   describe('GET', () => {
-    it('should redirect to REGISTER_LAND_TASK_LIST view if mandatory data missing', done => {
-      jest.isolateModules(async () => {
-        try {
-          redisMap.set(constants.redisKeys.WRITTEN_AUTHORISATION_LOCATION, undefined)
-          let redirectArgs = ''
-          const request = {
-            yar: redisMap
-          }
-          const h = {
-            redirect: (...args) => {
-              redirectArgs = args
-            }
-          }
-          await checkApplicantInfoDetails[0].handler(request, h)
-          expect(redirectArgs).toEqual([constants.routes.REGISTER_LAND_TASK_LIST])
-          done()
-        } catch (err) {
-          done(err)
+    it('should redirect to REGISTER_LAND_TASK_LIST view if mandatory data missing', async () => {
+      await jest.isolateModulesAsync(async () => {
+        redisMap.set(constants.redisKeys.WRITTEN_AUTHORISATION_LOCATION, undefined)
+        let redirectArgs = ''
+        const request = {
+          yar: redisMap
         }
+        const h = {
+          redirect: (...args) => {
+            redirectArgs = args
+          }
+        }
+        await checkApplicantInfoDetails[0].handler(request, h)
+        expect(redirectArgs).toEqual([constants.routes.REGISTER_LAND_TASK_LIST])
       })
     })
   })

@@ -1,3 +1,8 @@
+/*
+ * CDP Migration
+ * Changes: tests are async and use isolateModulesAsync instead of done
+ */
+
 import { submitGetRequest } from '../helpers/server.js'
 import setCreditsApplicationSession from '../../../__mocks__/credits-application-session.js'
 import applicant from '../../../__mocks__/applicant.js'
@@ -44,91 +49,76 @@ describe(url, () => {
   })
 
   describe('POST', () => {
-    it('should process a valid application correctly', done => {
-      jest.isolateModules(async () => {
-        try {
-          const session = setCreditsApplicationSession()
-          const postHandler = checkAnswers[1].handler
+    it('should process a valid application correctly', async () => {
+      await jest.isolateModulesAsync(async () => {
+        const session = setCreditsApplicationSession()
+        const postHandler = checkAnswers[1].handler
 
-          jest.resetAllMocks()
-          jest.mock('../../../utils/http.js')
-          const http = require('../../../utils/http.js')
-          http.postJson = jest.fn().mockImplementation(() => {
-            return {
-              applicationReference: 'test-reference'
-            }
-          })
-
-          let viewArgs = ''
-          let redirectArgs = ''
-          const h = {
-            view: (...args) => {
-              viewArgs = args
-            },
-            redirect: (...args) => {
-              redirectArgs = args
-            }
+        jest.resetAllMocks()
+        jest.mock('../../../utils/http.js')
+        const http = require('../../../utils/http.js')
+        http.postJson = jest.fn().mockImplementation(() => {
+          return {
+            applicationReference: 'test-reference'
           }
+        })
 
-          await postHandler({ yar: session, auth }, h)
-          expect(viewArgs).toEqual('')
-          expect(redirectArgs).toEqual([creditsPurchaseConstants.routes.CREDITS_PURCHASE_CONFIRMATION])
-          done()
-        } catch (err) {
-          done(err)
+        let viewArgs = ''
+        let redirectArgs = ''
+        const h = {
+          view: (...args) => {
+            viewArgs = args
+          },
+          redirect: (...args) => {
+            redirectArgs = args
+          }
         }
+
+        await postHandler({ yar: session, auth }, h)
+        expect(viewArgs).toEqual('')
+        expect(redirectArgs).toEqual([creditsPurchaseConstants.routes.CREDITS_PURCHASE_CONFIRMATION])
       })
     })
 
-    it('should fail if backend errors', done => {
-      jest.isolateModules(async () => {
-        try {
-          const session = setCreditsApplicationSession()
-          const postHandler = checkAnswers[1].handler
+    it('should fail if backend errors', async () => {
+      await jest.isolateModulesAsync(async () => {
+        const session = setCreditsApplicationSession()
+        const postHandler = checkAnswers[1].handler
 
-          jest.resetAllMocks()
-          jest.mock('../../../utils/http.js')
-          const http = require('../../../utils/http.js')
-          http.postJson = jest.fn().mockImplementation(() => {
-            throw new Error('test error')
-          })
+        jest.resetAllMocks()
+        jest.mock('../../../utils/http.js')
+        const http = require('../../../utils/http.js')
+        http.postJson = jest.fn().mockImplementation(() => {
+          throw new Error('test error')
+        })
 
-          await expect(postHandler({ yar: session, auth })).rejects.toThrow('test error')
-          done()
-        } catch (err) {
-          done(err)
-        }
+        await expect(postHandler({ yar: session, auth })).rejects.toThrow('test error')
       })
     })
 
-    it('should throw an error page if validation fails for application', done => {
-      jest.isolateModules(async () => {
-        try {
-          const session = setCreditsApplicationSession()
-          const postHandler = checkAnswers[1].handler
-          session.set(creditsPurchaseConstants.redisKeys.CREDITS_PURCHASE_APPLICATION_REFERENCE, undefined)
+    it('should throw an error page if validation fails for application', async () => {
+      await jest.isolateModulesAsync(async () => {
+        const session = setCreditsApplicationSession()
+        const postHandler = checkAnswers[1].handler
+        session.set(creditsPurchaseConstants.redisKeys.CREDITS_PURCHASE_APPLICATION_REFERENCE, undefined)
 
-          let viewArgs = ''
-          let redirectArgs = ''
-          const h = {
-            view: (...args) => {
-              viewArgs = args
-            },
-            redirect: (...args) => {
-              redirectArgs = args
-            }
+        let viewArgs = ''
+        let redirectArgs = ''
+        const h = {
+          view: (...args) => {
+            viewArgs = args
+          },
+          redirect: (...args) => {
+            redirectArgs = args
           }
-
-          const authCopy = JSON.parse(JSON.stringify(auth))
-          authCopy.credentials.account.idTokenClaims.contactId = ''
-
-          await expect(postHandler({ yar: session, auth: authCopy }, h)).rejects.toThrow('ValidationError: "creditsPurchase.applicant.id" is not allowed to be empty')
-          expect(viewArgs).toEqual('')
-          expect(redirectArgs).toEqual('')
-          done()
-        } catch (err) {
-          done(err)
         }
+
+        const authCopy = JSON.parse(JSON.stringify(auth))
+        authCopy.credentials.account.idTokenClaims.contactId = ''
+
+        await expect(postHandler({ yar: session, auth: authCopy }, h)).rejects.toThrow('ValidationError: "creditsPurchase.applicant.id" is not allowed to be empty')
+        expect(viewArgs).toEqual('')
+        expect(redirectArgs).toEqual('')
       })
     })
   })
