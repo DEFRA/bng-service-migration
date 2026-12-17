@@ -1,3 +1,8 @@
+/*
+ * CDP Migration
+ * Changes: removed a space from the end of a test name
+ */
+
 import constants from '../../../utils/constants.js'
 import { submitGetRequest, submitPostRequest } from '../helpers/server.js'
 import * as azureStorage from '../../../utils/azure-storage.js'
@@ -106,7 +111,7 @@ describe(url, () => {
       expect(viewResult).toEqual(constants.routes.CHECK_LEGAL_AGREEMENT_FILES)
     })
 
-    it('should allow an alternative legal agreement file to be uploaded ', async () => {
+    it('should allow an alternative legal agreement file to be uploaded', async () => {
       const spy = jest.spyOn(azureStorage, 'deleteBlobFromContainers')
       request.payload.checkLegalAgreement = constants.confirmLegalAgreementOptions.NO
       await legalAgreementFileCheck.default[1].handler(request, h)

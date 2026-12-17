@@ -43,7 +43,10 @@ export default [
       'jest/no-standalone-expect': 'error',
       'jest/no-identical-title': 'error',
       'jest/no-conditional-expect': 'error',
-      'jest/no-disabled-tests': 'error'
+      'jest/no-disabled-tests': 'error',
+      'jest/no-done-callback': 'error',
+      // Most describe names are route constants, which the rule can't tell are strings
+      'jest/valid-title': ['error', { ignoreTypeOfDescribeName: true }]
     }
   }
 ]

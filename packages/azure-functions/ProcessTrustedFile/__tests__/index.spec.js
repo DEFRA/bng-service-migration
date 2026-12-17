@@ -1,6 +1,7 @@
 /*
  * CDP Migration
- * Changes: tests are async and use isolateModulesAsync instead of done
+ * Changes: tests are async and use isolateModulesAsync instead of done; removed
+ *   spaces from the end of test names
  */
 
 import processTrustedFile from '../index.mjs'
@@ -20,11 +21,11 @@ describe('Trusted file processing', () => {
     await performValidMetricFileProcessingTest(METRIC_FILE_EXTENSION)
   })
 
-  it('should process a known developer metric file. ', async () => {
+  it('should process a known developer metric file.', async () => {
     await performDeveloperValidMetricFileProcessingTest(METRIC_FILE_EXTENSION)
   })
 
-  it('should process a known credits metric file. ', async () => {
+  it('should process a known credits metric file.', async () => {
     await performCreditsValidMetricFileProcessingTest(METRIC_FILE_EXTENSION)
   })
 

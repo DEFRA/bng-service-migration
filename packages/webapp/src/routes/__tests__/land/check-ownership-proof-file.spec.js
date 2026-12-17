@@ -1,6 +1,7 @@
 /*
  * CDP Migration
- * Changes: tests are async and use isolateModulesAsync instead of done
+ * Changes: tests are async and use isolateModulesAsync instead of done; removed
+ *   a space from the end of a test name
  */
 
 import Session from '../../../__mocks__/session.js'
@@ -138,7 +139,7 @@ describe(url, () => {
       await submitPostRequest(postOptions, 302, sessionData)
     })
 
-    it('should allow an alternative land ownership file to be uploaded ', async () => {
+    it('should allow an alternative land ownership file to be uploaded', async () => {
       const spy = jest.spyOn(azureStorage, 'deleteBlobFromContainers')
       postOptions.payload.checkLandOwnership = 'no'
       const response = await submitPostRequest(postOptions, 302, sessionData)

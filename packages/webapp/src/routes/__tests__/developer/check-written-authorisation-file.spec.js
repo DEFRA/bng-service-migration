@@ -1,6 +1,7 @@
 /*
  * CDP Migration
- * Changes: removed a duplicate test
+ * Changes: removed a duplicate test; removed a space from the end of a test
+ *   name
  */
 
 import constants from '../../../utils/constants.js'
@@ -46,7 +47,7 @@ describe(url, () => {
       expect(response.headers.location).toBe(constants.routes.DEVELOPER_TASKLIST)
     })
 
-    it('should allow an alternative written authorisation file to be uploaded ', async () => {
+    it('should allow an alternative written authorisation file to be uploaded', async () => {
       const spy = jest.spyOn(azureStorage, 'deleteBlobFromContainers')
       postOptions.payload.checkWrittenAuthorisation = 'no'
       const response = await submitPostRequest(postOptions)

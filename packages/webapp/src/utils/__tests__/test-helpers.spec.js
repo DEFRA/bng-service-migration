@@ -1,6 +1,7 @@
 /*
  * CDP Migration
- * Changes: renamed a duplicate date test
+ * Changes: renamed a duplicate date test; removed a space from the end of a
+ *   test name
  */
 
 import {
@@ -449,7 +450,7 @@ describe('validateLengthOfCharsLessThan50', () => {
     })
   })
   describe('getLandownershipProofFileText', () => {
-    it('should return "files" for multiple file names ', () => {
+    it('should return "files" for multiple file names', () => {
       const fileNames = ['proof1.pdf', 'proof2.pdf']
       expect(getFileHeaderPrefix(fileNames)).toEqual('files')
     })
