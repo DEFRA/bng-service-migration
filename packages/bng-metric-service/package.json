@@ -8,7 +8,7 @@
   "main": "src/service.js",
   "scripts": {
     "test": "echo \"Error: run tests from root\" && exit 1",
-    "lint": "standard"
+    "lint": "eslint ."
   },
   "author": "Department for Environment, Food and Rural Affairs https://www.gov.uk/government/organisations/department-for-environment-food-rural-affairs.",
   "license": "OGL-UK-3.0",

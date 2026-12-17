@@ -1,3 +1,7 @@
+/*
+ * CDP Migration
+ * Changes: removed an unused variable
+ */
 import { createServer, init } from '../src/server.js'
 import serverOptions from '../src/__mocks__/server-options.js'
 // Mock out msal authentication client
@@ -44,7 +48,7 @@ beforeEach(async () => {
     // this file uses a standard import of the http module).
     jest.mock('../src/utils/http.js')
     const http = require('../src/utils/http.js')
-    const spy = jest.spyOn(http ,'postJson').mockImplementation(() => {
+    jest.spyOn(http ,'postJson').mockImplementation(() => {
      return  Promise.resolve({})
     })
     server = await createServer(serverOptions)
