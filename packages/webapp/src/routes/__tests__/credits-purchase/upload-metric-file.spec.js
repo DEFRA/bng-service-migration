@@ -1,7 +1,7 @@
 /*
  * CDP Migration
- * Changes: tests are async and use isolateModulesAsync instead of done; renamed
- *   the no upload type error test; removed an Object.assign that did nothing
+ * Changes: tests are async and use isolateModulesAsync instead of done; removed
+ *   a duplicate upload failure test; removed an Object.assign that did nothing
  */
 
 import { submitGetRequest, submitPostRequest, uploadFile } from '../helpers/server.js'
@@ -113,18 +113,6 @@ describe('Metric file upload controller tests', () => {
         const res = await uploadFile(uploadConfig)
         expect(res.payload).toContain('There is a problem')
         expect(res.payload).toContain(`The selected file must not be larger than ${process.env.MAX_METRIC_UPLOAD_MB}MB`)
-      })
-    })
-
-    it('should cause an internal server error response when upload processing fails with no upload type', async () => {
-      await jest.isolateModulesAsync(async () => {
-        const config = getBaseConfig()
-        config.uploadType = null
-        config.filePath = `${mockDataPath}/metric-file.xlsx`
-        config.generateHandleEventsError = true
-        config.hasError = true
-        const response = await uploadFile(config)
-        expect(response.payload).toContain('The selected file could not be uploaded - try again')
       })
     })
 

@@ -1,8 +1,8 @@
 /*
  * CDP Migration
  * Changes: tests are async and use isolateModulesAsync instead of done; skipped
- *   offsite totals test checks the file is accepted; renamed the no upload type
- *   error test
+ *   offsite totals test checks the file is accepted; removed an upload type
+ *   setting that did nothing
  */
 
 import { submitGetRequest, submitPostRequest, uploadFile } from '../helpers/server.js'
@@ -153,7 +153,6 @@ describe('Metric file upload controller tests', () => {
     it('should cause an internal server error response when upload processing fails', async () => {
       await jest.isolateModulesAsync(async () => {
         const config = getBaseConfig()
-        config.uploadType = null
         config.filePath = `${mockDataPath}/metric-file.xlsx`
         config.generateHandleEventsError = true
         config.hasError = true
@@ -242,7 +241,8 @@ describe('Metric file upload controller tests', () => {
           isDraftVersion: false
         }
         config.sessionData[`${constants.redisKeys.BIODIVERSITY_NET_GAIN_NUMBER}`] = 'AZ12208461'
-        await uploadFile(config)
+        const response = await uploadFile(config)
+        expect(response.headers.location).toEqual(constants.routes.DEVELOPER_CHECK_UPLOAD_METRIC)
         expect(spy).not.toHaveBeenCalled()
       })
     })
@@ -250,7 +250,6 @@ describe('Metric file upload controller tests', () => {
     it('should display expected error details when an upload fails due to a timeout', async () => {
       await jest.isolateModulesAsync(async () => {
         const config = getBaseConfig()
-        config.uploadType = null
         config.filePath = `${mockDataPath}/metric-file.xlsx`
         config.generateUploadTimeoutError = true
         config.hasError = true

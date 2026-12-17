@@ -1,8 +1,8 @@
 /*
  * CDP Migration
  * Changes: tests are async and use isolateModulesAsync instead of done; skipped
- *   offsite totals test checks the file is accepted; renamed the no upload type
- *   error test
+ *   offsite totals test checks the file is accepted; removed a duplicate upload
+ *   failure test
  */
 
 import { submitGetRequest, submitPostRequest, uploadFile } from '../helpers/server.js'
@@ -142,17 +142,6 @@ describe('Metric file upload controller tests', () => {
       })
     })
 
-    it('should cause an internal server error response when upload processing fails', async () => {
-      await jest.isolateModulesAsync(async () => {
-        const config = getBaseConfig()
-        config.filePath = `${mockDataPath}/metric-file.xlsx`
-        config.generateHandleEventsError = true
-        config.hasError = true
-        config.sessionData[`${constants.redisKeys.APPLICATION_TYPE}`] = constants.applicationTypes.REGISTRATION
-        await uploadFile(config)
-      })
-    })
-
     it('should return error if valid spreadsheet is not a valid metric', async () => {
       await jest.isolateModulesAsync(async () => {
         jest.mock('../../../utils/azure-storage.js')
@@ -239,15 +228,15 @@ describe('Metric file upload controller tests', () => {
           isDraftVersion: false
         }
         config.sessionData[`${constants.redisKeys.APPLICATION_TYPE}`] = constants.applicationTypes.REGISTRATION
-        await uploadFile(config)
+        const response = await uploadFile(config)
+        expect(response.headers.location).toEqual(constants.routes.CHECK_UPLOAD_METRIC)
         expect(spy).not.toHaveBeenCalled()
       })
     })
 
-    it('should cause an internal server error response when upload processing fails with no upload type', async () => {
+    it('should cause an internal server error response when upload processing fails', async () => {
       await jest.isolateModulesAsync(async () => {
         const config = getBaseConfig()
-        config.uploadType = null
         config.filePath = `${mockDataPath}/metric-file.xlsx`
         config.generateHandleEventsError = true
         config.hasError = true
