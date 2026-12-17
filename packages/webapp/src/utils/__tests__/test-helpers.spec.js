@@ -1,3 +1,8 @@
+/*
+ * CDP Migration
+ * Changes: renamed a duplicate date test
+ */
+
 import {
   listArray,
   boolToYesNo,
@@ -59,7 +64,7 @@ describe('helpers file', () => {
     it('Should format a date correctly', () => {
       expect(dateToString('2022-12-12T00:00:00.000Z')).toEqual('12 December 2022')
     })
-    it('Should format a date correctly', () => {
+    it('Should format a date with a single-digit day correctly', () => {
       expect(dateToString('2022-06-01T00:00:00.000Z')).toEqual('01 June 2022')
     })
     it('Should format a date correctly with different format', () => {

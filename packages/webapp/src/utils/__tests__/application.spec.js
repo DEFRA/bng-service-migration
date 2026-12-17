@@ -1,3 +1,8 @@
+/*
+ * CDP Migration
+ * Changes: broad habitat test fails if there are no habitats to check
+ */
+
 import applicationSession from '../../__mocks__/application-session.js'
 import application from '../application.js'
 import constants from '../../utils/constants.js'
@@ -413,15 +418,14 @@ describe('application', () => {
     const session = applicationSession()
     const app = application(session, applicant)
 
-    const allHabitats = [
+    const habitats = [
       ...app.landownerGainSiteRegistration.habitats.baseline,
       ...app.landownerGainSiteRegistration.habitats.proposed
-    ]
+    ].filter(habitat => habitat.state === 'Habitat')
 
-    allHabitats.forEach(habitat => {
-      if (habitat.state === 'Habitat') {
-        expect(habitat.habitatType).toContain(' - ')
-      }
+    expect(habitats).not.toHaveLength(0)
+    habitats.forEach(habitat => {
+      expect(habitat.habitatType).toContain(' - ')
     })
   })
 })

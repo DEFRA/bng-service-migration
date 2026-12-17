@@ -1,6 +1,8 @@
 /*
  * CDP Migration
- * Changes: tests are async and use isolateModulesAsync instead of done
+ * Changes: tests are async and use isolateModulesAsync instead of done; skipped
+ *   offsite totals test checks the file is accepted; renamed the no upload type
+ *   error test
  */
 
 import { submitGetRequest, submitPostRequest, uploadFile } from '../helpers/server.js'
@@ -225,22 +227,23 @@ describe('Metric file upload controller tests', () => {
         expect(spy).toHaveBeenCalledTimes(1)
       })
     })
-    /// / BNGP-4219 METRIC Validation: Suppress total area calculations
-    it.skip('should return validation error message if fails areOffsiteTotalsCorrect', async () => {
+    // BNGP-4219 METRIC Validation: Suppress total area calculations
+    it('should accept a metric that fails areOffsiteTotalsCorrect', async () => {
       await jest.isolateModulesAsync(async () => {
         jest.mock('../../../utils/azure-storage.js')
         const spy = jest.spyOn(azureStorage, 'deleteBlobFromContainers')
         const config = getBaseConfig()
         config.filePath = `${mockDataPath}/metric-file.xlsx`
-        config.hasError = true
+        config.hasError = false
         config.postProcess.metricData.validation = {
           isSupportedVersion: true,
           isOffsiteDataPresent: true,
-          areOffsiteTotalsCorrect: false
+          areOffsiteTotalsCorrect: false,
+          isDraftVersion: false
         }
-        const response = await uploadFile(config)
-        expect(response.result).toContain('The selected file has an error - the baseline total area does not match the created and enhanced total area for the off-site')
-        expect(spy).toHaveBeenCalledTimes(1)
+        config.sessionData[`${constants.redisKeys.BIODIVERSITY_NET_GAIN_NUMBER}`] = 'AZ12208461'
+        await uploadFile(config)
+        expect(spy).not.toHaveBeenCalled()
       })
     })
 

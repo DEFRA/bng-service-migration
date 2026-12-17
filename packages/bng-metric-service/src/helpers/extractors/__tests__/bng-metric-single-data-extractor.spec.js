@@ -1,6 +1,7 @@
 /*
  * CDP Migration
- * Changes: removed an await on a value that isn't a promise
+ * Changes: removed an await on a value that isn't a promise; no config test
+ *   fails if nothing is thrown
  */
 
 import fs from 'fs'
@@ -204,11 +205,7 @@ describe('BNG data extractor test', () => {
   it('Should fail with error if no config', async () => {
     const readableStreamv3 = fs.createReadStream('packages/bng-metric-service/src/__mock-data__/metric-file/metric-4.1-empty.xlsm')
     const bngMetricDataExtractor = new BngMetricSingleDataExtractor()
-    try {
-      await bngMetricDataExtractor.extractContent(readableStreamv3, {})
-    } catch (error) {
-      expect(error.message).toEqual('Workbook is not a valid metric')
-    }
+    await expect(bngMetricDataExtractor.extractContent(readableStreamv3, {})).rejects.toThrow('Workbook is not a valid metric')
   })
 
   it('Should remove a column without error', async () => {

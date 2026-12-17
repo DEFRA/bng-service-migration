@@ -1,3 +1,8 @@
+/*
+ * CDP Migration
+ * Changes: duplicate first name test now tests the last name
+ */
+
 import { submitGetRequest, submitPostRequest } from '../helpers/server.js'
 import constants from '../../../utils/constants.js'
 import { SessionMap } from '../../../utils/sessionMap.js'
@@ -185,12 +190,12 @@ describe(url, () => {
       expect(resultContext.err[0]).toEqual({ text: 'First name must be 50 characters or fewer', href: '#firstName' })
     })
 
-    it('should fail to add landowner to legal agreement with landowner first name length > 50', async () => {
+    it('should fail to add landowner to legal agreement with landowner last name length > 50', async () => {
       const request = {
         yar: redisMap,
         payload: {
-          firstName: 'xvcxvcv cxvcvczvxvxvcvxcvvbbcb cxbbvcbvfbvcxxvcbvbbvbc cbxbbbbb cxbvbvbvcbbncbncbvnnvn',
-          lastName: 'P'
+          firstName: 'P',
+          lastName: 'xvcxvcv cxvcvczvxvxvcvxcvvbbcb cxbbvcbvfbvcxxvcbvbbvbc cbxbbbbb cxbvbvbvcbbncbncbvnnvn'
         },
         query: {}
       }
@@ -199,7 +204,7 @@ describe(url, () => {
 
       expect(viewResult).toEqual(constants.views.ADD_LANDOWNER_INDIVIDUAL)
 
-      expect(resultContext.err[0]).toEqual({ text: 'First name must be 50 characters or fewer', href: '#firstName' })
+      expect(resultContext.err[0]).toEqual({ text: 'Last name must be 50 characters or fewer', href: '#lastName' })
     })
     it('should fail to add landowner to legal agreement with duplicate landowner name', async () => {
       const request = {

@@ -1,6 +1,7 @@
 /*
  * CDP Migration
- * Changes: tests are async and use isolateModulesAsync instead of done
+ * Changes: tests are async and use isolateModulesAsync instead of done; renamed
+ *   the no upload type error test; removed an Object.assign that did nothing
  */
 
 import { submitGetRequest, submitPostRequest, uploadFile } from '../helpers/server.js'
@@ -115,7 +116,7 @@ describe('Metric file upload controller tests', () => {
       })
     })
 
-    it('should cause an internal server error response when upload processing fails', async () => {
+    it('should cause an internal server error response when upload processing fails with no upload type', async () => {
       await jest.isolateModulesAsync(async () => {
         const config = getBaseConfig()
         config.uploadType = null
@@ -182,7 +183,7 @@ describe('Metric file upload controller tests', () => {
 
     it('should cause an internal server error response when upload processing fails', async () => {
       await jest.isolateModulesAsync(async () => {
-        const config = Object.assign({ uploadType: null }, getBaseConfig())
+        const config = getBaseConfig()
         config.filePath = `${mockDataPath}/metric-file.xlsx`
         config.generateHandleEventsError = true
         config.hasError = true
