@@ -1,18 +1,23 @@
+/*
+ * CDP Migration
+ * Changes: renamed test helpers to start with expect
+ */
+
 import constants from '../../../utils/constants.js'
 import checkHabitatCreated from '../../land/check-habitat-created.js'
 import applicationSession from '../../../__mocks__/application-session.js'
-import { submitGetRequest, submitPostRequest } from '../helpers/server.js'
+import { expectGetRequest, expectPostRequest } from '../helpers/server.js'
 const url = constants.routes.CHECK_HABITAT_CREATED
 const combinedCaseUrl = constants.reusedRoutes.COMBINED_CASE_CHECK_HABITAT_CREATED
 
 describe(url, () => {
   describe('GET', () => {
     it(`should render the ${url.substring(1)} view`, async () => {
-      await submitGetRequest({ url })
+      await expectGetRequest({ url })
     })
 
     it(`should render the ${combinedCaseUrl.substring(1)} view`, async () => {
-      await submitGetRequest({ url: combinedCaseUrl })
+      await expectGetRequest({ url: combinedCaseUrl })
     })
 
     it(`should render the ${url.substring(1)} view`, async () => {
@@ -90,7 +95,7 @@ describe(url, () => {
     it('Should continue journey to check metric details', async () => {
       const sessionData = {}
       sessionData[constants.redisKeys.APPLICATION_TYPE] = constants.applicationTypes.REGISTRATION
-      const res = await submitPostRequest({ url }, 302, sessionData)
+      const res = await expectPostRequest({ url }, 302, sessionData)
       expect(res.headers.location).toEqual(constants.routes.CHECK_METRIC_DETAILS)
     })
   })

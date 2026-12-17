@@ -1,9 +1,10 @@
 /*
  * CDP Migration
- * Changes: tests are async and use isolateModulesAsync instead of done
+ * Changes: tests are async and use isolateModulesAsync instead of done; renamed
+ *   test helpers to start with expect
  */
 
-import { submitGetRequest, submitPostRequest, uploadFile } from '../helpers/server.js'
+import { expectGetRequest, expectPostRequest, expectFileUpload } from '../helpers/server.js'
 import constants from '../../../utils/constants.js'
 import { recreateContainers } from '@defra/bng-azure-storage-test-utils'
 
@@ -16,14 +17,14 @@ jest.mock('../../../utils/azure-storage.js')
 describe(url, () => {
   describe('GET', () => {
     it(`should render the ${url.substring(1)} view`, async () => {
-      await submitGetRequest({ url })
+      await expectGetRequest({ url })
     })
 
     it(`should render the ${url.substring(1)} view with sub heading if needed`, async () => {
       const sessionData = {}
       sessionData[constants.redisKeys.DEVELOPER_IS_AGENT] = constants.APPLICANT_IS_AGENT.YES
       sessionData[constants.redisKeys.DEVELOPER_LANDOWNER_OR_LEASEHOLDER] = constants.DEVELOPER_IS_LANDOWNER_OR_LEASEHOLDER.NO
-      const res = await submitGetRequest({ url }, 200, sessionData)
+      const res = await expectGetRequest({ url }, 200, sessionData)
       expect(res.payload).toContain('Proof of permission 2 of 2')
     })
   })
@@ -59,7 +60,7 @@ describe(url, () => {
         config.headers = {
           referer: 'http://localhost:3000/developer/upload-consent-to-allocate-gains'
         }
-        const response = await uploadFile(config)
+        const response = await expectFileUpload(config)
         expect(response.statusCode).toEqual(302)
       })
     })
@@ -69,7 +70,7 @@ describe(url, () => {
         const config = Object.assign({}, baseConfig)
         config.filePath = `${mockDataPath}/invalid.txt`
         config.hasError = true
-        const response = await uploadFile(config)
+        const response = await expectFileUpload(config)
         expect(response.payload).toContain('There is a problem')
         expect(response.payload).toContain('The selected file must be a DOC, DOCX or PDF')
       })
@@ -80,7 +81,7 @@ describe(url, () => {
         const config = Object.assign({}, baseConfig)
         config.filePath = `${mockDataPath}/sample.docx`
         config.generateUploadTimeoutError = true
-        const response = await uploadFile(config)
+        const response = await expectFileUpload(config)
         expect(response.result).toBe('')
       })
     })
@@ -90,7 +91,7 @@ describe(url, () => {
         const config = Object.assign({}, baseConfig)
         config.filePath = `${mockDataPath}/49MB.pdf`
         config.hasError = false
-        const response = await uploadFile(config)
+        const response = await expectFileUpload(config)
         expect(response.statusCode).toEqual(302)
       })
     })
@@ -100,7 +101,7 @@ describe(url, () => {
         const config = Object.assign({}, baseConfig)
         config.filePath = `${mockDataPath}/50MB.pdf`
         config.hasError = false
-        const response = await uploadFile(config)
+        const response = await expectFileUpload(config)
         expect(response.statusCode).toEqual(302)
       })
     })
@@ -110,7 +111,7 @@ describe(url, () => {
         const uploadConfig = Object.assign({}, baseConfig)
         uploadConfig.hasError = true
         uploadConfig.filePath = `${mockDataPath}/big-file.doc`
-        const response = await uploadFile(uploadConfig)
+        const response = await expectFileUpload(uploadConfig)
         expect(response.payload).toContain('There is a problem')
         expect(response.payload).toContain('The selected file must not be larger than 50MB')
       })
@@ -120,7 +121,7 @@ describe(url, () => {
       await jest.isolateModulesAsync(async () => {
         const config = Object.assign({}, baseConfig)
         config.hasError = true
-        const response = await uploadFile(config)
+        const response = await expectFileUpload(config)
         expect(response.payload).toContain('There is a problem')
         expect(response.payload).toContain('Select a written consent')
       })
@@ -132,7 +133,7 @@ describe(url, () => {
         config.filePath = `${mockDataPath}/empty-file.doc`
         config.generateInvalidFeatureCountError = true
         config.hasError = true
-        const response = await uploadFile(config)
+        const response = await expectFileUpload(config)
         expect(response.payload).toContain('There is a problem')
         expect(response.payload).toContain('The selected file is empty')
       })
@@ -140,7 +141,7 @@ describe(url, () => {
 
     it('should handle failAction post route', async () => {
       const expectedStatusCode = 415
-      const res = await submitPostRequest({ url, payload: { parse: true } }, expectedStatusCode)
+      const res = await expectPostRequest({ url, payload: { parse: true } }, expectedStatusCode)
       expect(res.statusCode).toEqual(expectedStatusCode)
     })
   })

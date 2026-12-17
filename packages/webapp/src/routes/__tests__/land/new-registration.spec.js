@@ -1,4 +1,9 @@
-import { submitGetRequest } from '../helpers/server.js'
+/*
+ * CDP Migration
+ * Changes: renamed test helpers to start with expect
+ */
+
+import { expectGetRequest } from '../helpers/server.js'
 import constants from '../../../utils/constants.js'
 const url = `${constants.routes.NEW_REGISTRATION}`
 
@@ -7,7 +12,7 @@ describe(url, () => {
     it('should reset the Redis cache and redirect to the register land task list page', async () => {
       const expectedCacheContent = {}
       expectedCacheContent['application-type'] = constants.applicationTypes.REGISTRATION
-      const response = await submitGetRequest({ url }, 302)
+      const response = await expectGetRequest({ url }, 302)
       expect(response.headers.location).toEqual(constants.routes.REGISTER_LAND_TASK_LIST)
       expect(response.request.yar._store).toEqual(expectedCacheContent)
     })

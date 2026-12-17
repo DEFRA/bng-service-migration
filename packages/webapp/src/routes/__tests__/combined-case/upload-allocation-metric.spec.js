@@ -1,9 +1,10 @@
 /*
  * CDP Migration
- * Changes: tests are async and use isolateModulesAsync instead of done
+ * Changes: tests are async and use isolateModulesAsync instead of done; renamed
+ *   test helpers to start with expect
  */
 
-import { submitGetRequest, submitPostRequest, uploadFile } from '../helpers/server.js'
+import { expectGetRequest, expectPostRequest, expectFileUpload } from '../helpers/server.js'
 import { recreateContainers } from '@defra/bng-azure-storage-test-utils'
 import constants from '../../../utils/constants'
 import * as azureStorage from '../../../utils/azure-storage.js'
@@ -35,7 +36,7 @@ const mockHabitat = {
 describe('Metric file upload controller tests', () => {
   describe('GET', () => {
     it(`should render the ${url.substring(1)} view`, async () => {
-      await submitGetRequest({ url })
+      await expectGetRequest({ url })
     })
   })
 
@@ -79,7 +80,7 @@ describe('Metric file upload controller tests', () => {
           uploadConfig.sessionData[`${constants.redisKeys.CONTACT_ID}`] = 'mock contact ID'
           uploadConfig.sessionData[`${constants.redisKeys.APPLICATION_TYPE}`] = constants.applicationTypes.ALLOCATION
           uploadConfig.sessionData[`${constants.redisKeys.DEVELOPER_APP_REFERENCE}`] = 'mock developer app reference'
-          await uploadFile(uploadConfig)
+          await expectFileUpload(uploadConfig)
         })
       })
     })
@@ -90,7 +91,7 @@ describe('Metric file upload controller tests', () => {
           const uploadConfig = getBaseConfig()
           uploadConfig.filePath = file
           uploadConfig.sessionData[`${constants.redisKeys.BIODIVERSITY_NET_GAIN_NUMBER}`] = 'AZ12208461'
-          await uploadFile(uploadConfig)
+          await expectFileUpload(uploadConfig)
         })
       })
     })
@@ -100,7 +101,7 @@ describe('Metric file upload controller tests', () => {
         const uploadConfig = getBaseConfig()
         uploadConfig.hasError = true
         uploadConfig.filePath = `${mockDataPath}/wrong-extension.txt`
-        await uploadFile(uploadConfig)
+        await expectFileUpload(uploadConfig)
       })
     })
 
@@ -108,7 +109,7 @@ describe('Metric file upload controller tests', () => {
       await jest.isolateModulesAsync(async () => {
         const uploadConfig = getBaseConfig()
         uploadConfig.hasError = true
-        await uploadFile(uploadConfig)
+        await expectFileUpload(uploadConfig)
       })
     })
 
@@ -117,7 +118,7 @@ describe('Metric file upload controller tests', () => {
         const uploadConfig = getBaseConfig()
         uploadConfig.hasError = true
         uploadConfig.filePath = `${mockDataPath}/empty-metric-file.xlsx`
-        await uploadFile(uploadConfig)
+        await expectFileUpload(uploadConfig)
       })
     })
 
@@ -127,7 +128,7 @@ describe('Metric file upload controller tests', () => {
         uploadConfig.hasError = true
         uploadConfig.filePath = `${mockDataPath}/big-metric.xlsx`
         uploadConfig.sessionData[constants.redisKeys.APPLICATION_TYPE] = constants.applicationTypes.COMBINED_CASE
-        await uploadFile(uploadConfig)
+        await expectFileUpload(uploadConfig)
       })
     })
 
@@ -137,7 +138,7 @@ describe('Metric file upload controller tests', () => {
         const uploadConfig = getBaseConfig()
         uploadConfig.hasError = true
         uploadConfig.filePath = `${mockDataPath}/50MB.xlsx`
-        const res = await uploadFile(uploadConfig)
+        const res = await expectFileUpload(uploadConfig)
         expect(res.payload).toContain('There is a problem')
         expect(res.payload).toContain(`The selected file must not be larger than ${process.env.MAX_METRIC_UPLOAD_MB}MB`)
       })
@@ -150,7 +151,7 @@ describe('Metric file upload controller tests', () => {
         config.filePath = `${mockDataPath}/metric-file.xlsx`
         config.generateHandleEventsError = true
         config.hasError = true
-        const response = await uploadFile(config)
+        const response = await expectFileUpload(config)
         expect(response.payload).toContain('The selected file could not be uploaded')
       })
     })
@@ -163,7 +164,7 @@ describe('Metric file upload controller tests', () => {
         config.filePath = `${mockDataPath}/not-metric-file.xlsx`
         config.hasError = true
         config.postProcess.errorMessage = constants.uploadErrors.notValidMetric
-        const response = await uploadFile(config)
+        const response = await expectFileUpload(config)
         expect(response.result).toContain('The selected file is not a valid Metric')
         expect(spy).toHaveBeenCalledTimes(1)
       })
@@ -181,7 +182,7 @@ describe('Metric file upload controller tests', () => {
           isOffsiteDataPresent: false,
           areOffsiteTotalsCorrect: false
         }
-        const response = await uploadFile(config)
+        const response = await expectFileUpload(config)
         expect(response.result).toContain('The selected file must use the statutory biodiversity metric')
         expect(spy).toHaveBeenCalledTimes(1)
       })
@@ -199,7 +200,7 @@ describe('Metric file upload controller tests', () => {
           isOffsiteDataPresent: false,
           areOffsiteTotalsCorrect: false
         }
-        const response = await uploadFile(config)
+        const response = await expectFileUpload(config)
         expect(response.result).toContain('The selected file does not have enough data')
         expect(spy).toHaveBeenCalledTimes(1)
       })
@@ -218,7 +219,7 @@ describe('Metric file upload controller tests', () => {
           areOffsiteTotalsCorrect: true,
           isDraftVersion: true
         }
-        const response = await uploadFile(config)
+        const response = await expectFileUpload(config)
         expect(response.result).toContain('The selected file must not be a draft version')
         expect(spy).toHaveBeenCalledTimes(1)
       })
@@ -231,7 +232,7 @@ describe('Metric file upload controller tests', () => {
         config.filePath = `${mockDataPath}/metric-file.xlsx`
         config.generateUploadTimeoutError = true
         config.hasError = true
-        const res = await uploadFile(config)
+        const res = await expectFileUpload(config)
         expect(res.payload).toContain('There is a problem')
         expect(res.payload).toContain(constants.uploadErrors.uploadFailure)
       })
@@ -239,7 +240,7 @@ describe('Metric file upload controller tests', () => {
 
     it('should handle failAction of upload route', async () => {
       const expectedStatusCode = 415
-      const res = await submitPostRequest({ url, payload: { parse: true } }, expectedStatusCode)
+      const res = await expectPostRequest({ url, payload: { parse: true } }, expectedStatusCode)
       expect(res.statusCode).toEqual(expectedStatusCode)
     })
 
@@ -260,7 +261,7 @@ describe('Metric file upload controller tests', () => {
             isDraftVersion: false
           }
         }
-        await uploadFile(uploadConfig)
+        await expectFileUpload(uploadConfig)
       })
     })
 
@@ -282,7 +283,7 @@ describe('Metric file upload controller tests', () => {
             isDraftVersion: false
           }
         }
-        const response = await uploadFile(uploadConfig)
+        const response = await expectFileUpload(uploadConfig)
         expect(response.result).toContain('The habitats in your development metric cannot be matched to any habitats in your registration metric. Please check both metrics to ensure the details are correct.')
       })
     })

@@ -1,3 +1,8 @@
+/*
+ * CDP Migration
+ * Changes: renamed test helpers to start with expect
+ */
+
 import { createServer, init } from '../../../server.js'
 import { getServer } from '../../../../.jest/setup.js'
 import FormData from 'form-data'
@@ -28,7 +33,7 @@ const getExpectedErrorCode = (uploadConfig) => {
   return 302
 }
 
-const uploadFile = async (uploadConfig) => {
+const expectFileUpload = async (uploadConfig) => {
   const expectedResponseCode = getExpectedErrorCode(uploadConfig)
 
   const formData = new FormData()
@@ -104,13 +109,13 @@ const uploadFile = async (uploadConfig) => {
   return response
 }
 
-const submitGetRequest = async (options, expectedResponseCode = 200, sessionData, config = { expectedNumberOfPostJsonCalls: sessionData && sessionData[constants.redisKeys.SAVE_APPLICATION_SESSION_ON_SIGNOUT_OR_JOURNEY_CHANGE] ? 1 : 0 }) => {
+const expectGetRequest = async (options, expectedResponseCode = 200, sessionData, config = { expectedNumberOfPostJsonCalls: sessionData && sessionData[constants.redisKeys.SAVE_APPLICATION_SESSION_ON_SIGNOUT_OR_JOURNEY_CHANGE] ? 1 : 0 }) => {
   await addOnPreAuth(sessionData)
   options.method = 'GET'
   return submitRequest(options, expectedResponseCode, config)
 }
 
-const submitPostRequest = async (options, expectedResponseCode = 302, sessionData, config = { expectedNumberOfPostJsonCalls: expectedResponseCode === 302 ? 1 : 0 }) => {
+const expectPostRequest = async (options, expectedResponseCode = 302, sessionData, config = { expectedNumberOfPostJsonCalls: expectedResponseCode === 302 ? 1 : 0 }) => {
   if (sessionData && Object.keys(sessionData).length > 0) {
     await addOnPreAuth(sessionData)
   }
@@ -158,4 +163,4 @@ const addOnPreAuth = async (sessionData) => {
   await getServer().register(onPreAuth(sessionData))
 }
 
-export { startServer, submitGetRequest, submitPostRequest, uploadFile }
+export { startServer, expectGetRequest, expectPostRequest, expectFileUpload }

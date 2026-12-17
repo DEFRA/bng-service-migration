@@ -1,4 +1,9 @@
-import { submitGetRequest, submitPostRequest } from '../helpers/server.js'
+/*
+ * CDP Migration
+ * Changes: renamed test helpers to start with expect
+ */
+
+import { expectGetRequest, expectPostRequest } from '../helpers/server.js'
 import constants from '../../../utils/constants.js'
 import wreck from '@hapi/wreck'
 import { BACKEND_API } from '../../../utils/config.js'
@@ -8,7 +13,7 @@ const url = constants.routes.DEVELOPER_BNG_NUMBER
 describe(url, () => {
   describe('GET', () => {
     it(`should render the ${url.substring(1)} view`, async () => {
-      await submitGetRequest({
+      await expectGetRequest({
         headers: {
           referer: constants.routes.DEVELOPER_CHECK_UPLOAD_METRIC
         },
@@ -33,60 +38,60 @@ describe(url, () => {
 
     it('Should continue journey if valid BGS number provided', async () => {
       postOptions.payload.bgsNumber = 'BGS-010124001'
-      const res = await submitPostRequest(postOptions)
+      const res = await expectPostRequest(postOptions)
       expect(res.headers.location).toEqual('/developer/upload-metric-file')
     })
 
     it('Should fail journey if BGS number blank', async () => {
-      const res = await submitPostRequest(postOptions, 500)
+      const res = await expectPostRequest(postOptions, 500)
       expect(res.payload).toContain('Sorry, there is a problem with the service')
     })
 
     it('Should show appropriate error if only spaces provided', async () => {
       postOptions.payload.bgsNumber = ''
-      const res = await submitPostRequest(postOptions, 200)
+      const res = await expectPostRequest(postOptions, 200)
       expect(res.payload).toContain('Enter your biodiversity gain site number')
     })
 
     it('Should show appropriate error if BGS number is in active state', async () => {
       postOptions.payload.bgsNumber = 'active '
-      const res = await submitPostRequest(postOptions, 200)
+      const res = await expectPostRequest(postOptions, 200)
       expect(res.payload).toContain('This gain site registration is not complete - wait until you have confirmation.')
     })
 
     it('Should show appropriate error if BGS number is in rejected state', async () => {
       postOptions.payload.bgsNumber = ' rejected'
-      const res = await submitPostRequest(postOptions, 200)
+      const res = await expectPostRequest(postOptions, 200)
       expect(res.payload).toContain('This reference is for a rejected application - enter a reference for an approved gain site.')
     })
 
     it('Should show appropriate error if BGS number does not exist', async () => {
       postOptions.payload.bgsNumber = '  doesNotExist  '
-      const res = await submitPostRequest(postOptions, 200)
+      const res = await expectPostRequest(postOptions, 200)
       expect(res.payload).toContain('The gain site reference was not recognised - enter a reference for an approved gain site.')
     })
 
     it('Should show appropriate error if BGS number is in removed state', async () => {
       postOptions.payload.bgsNumber = 'removed'
-      const res = await submitPostRequest(postOptions, 200)
+      const res = await expectPostRequest(postOptions, 200)
       expect(res.payload).toContain('This reference is for a gain site which is no longer registered.')
     })
 
     it('Should show appropriate error if BGS number is in internally removed state', async () => {
       postOptions.payload.bgsNumber = 'internally-removed'
-      const res = await submitPostRequest(postOptions, 200)
+      const res = await expectPostRequest(postOptions, 200)
       expect(res.payload).toContain('This reference is for a gain site which is no longer registered.')
     })
 
     it('Should show appropriate error if BGS number is in inactive state', async () => {
       postOptions.payload.bgsNumber = 'inactive'
-      const res = await submitPostRequest(postOptions, 200)
+      const res = await expectPostRequest(postOptions, 200)
       expect(res.payload).toContain('This reference is for a gain site which has been withdrawn from registration.')
     })
 
     it('Should show appropriate error if BGS number return unknown error', async () => {
       postOptions.payload.bgsNumber = 'default-error'
-      const res = await submitPostRequest(postOptions, 200)
+      const res = await expectPostRequest(postOptions, 200)
       expect(res.payload).toContain('There was a problem checking your gain site reference - please try again later.')
     })
 
@@ -181,7 +186,7 @@ describe(url, () => {
       jest.replaceProperty(BACKEND_API, 'CODE_QUERY_PARAMETER', 'test123')
 
       postOptions.payload.bgsNumber = 'BGS-010124001'
-      await submitPostRequest(postOptions)
+      await expectPostRequest(postOptions)
       expect(spy.mock.calls[0][0]).toContain('code=test123')
     })
 
@@ -191,7 +196,7 @@ describe(url, () => {
       jest.replaceProperty(BACKEND_API, 'CODE_QUERY_PARAMETER', undefined)
 
       postOptions.payload.bgsNumber = 'BGS-010124001'
-      await submitPostRequest(postOptions)
+      await expectPostRequest(postOptions)
       expect(spy.mock.calls[0][0]).not.toContain('code=')
     })
 
@@ -201,7 +206,7 @@ describe(url, () => {
       jest.replaceProperty(BACKEND_API, 'MOCK_BGS_FOR_ACCEPTANCE', 'test123')
 
       postOptions.payload.bgsNumber = 'test123'
-      await submitPostRequest(postOptions)
+      await expectPostRequest(postOptions)
       expect(spy).toHaveBeenCalledTimes(0)
     })
 
@@ -211,7 +216,7 @@ describe(url, () => {
       jest.replaceProperty(BACKEND_API, 'MOCK_BGS_FOR_ACCEPTANCE', 'test123')
 
       postOptions.payload.bgsNumber = 'notTest123'
-      await submitPostRequest(postOptions)
+      await expectPostRequest(postOptions)
       expect(spy).toHaveBeenCalledTimes(1)
     })
   })

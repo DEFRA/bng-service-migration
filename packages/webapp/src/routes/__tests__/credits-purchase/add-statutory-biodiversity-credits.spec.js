@@ -1,4 +1,9 @@
-import { submitGetRequest, submitPostRequest } from '../helpers/server.js'
+/*
+ * CDP Migration
+ * Changes: renamed test helpers to start with expect
+ */
+
+import { expectGetRequest, expectPostRequest } from '../helpers/server.js'
 import creditsPurchaseConstants from '../../../utils/credits-purchase-constants.js'
 
 const url = creditsPurchaseConstants.routes.CREDITS_PURCHASE_CREDITS_SELECTION
@@ -18,13 +23,13 @@ const mockCostCalculation = {
 describe(url, () => {
   describe('GET', () => {
     it(`should render the ${url.substring(1)} view`, async () => {
-      await submitGetRequest({ url })
+      await expectGetRequest({ url })
     })
 
     it('should render the view with previous values if in cache', async () => {
       const sessionData = {}
       sessionData[creditsPurchaseConstants.redisKeys.CREDITS_PURCHASE_COST_CALCULATION] = mockCostCalculation
-      const res = await submitGetRequest({ url }, 200, sessionData)
+      const res = await expectGetRequest({ url }, 200, sessionData)
       expect(res.payload).toContain('2.3')
       expect(res.payload).toContain('0.4')
     })
@@ -41,12 +46,12 @@ describe(url, () => {
 
     it('Should continue journey if at least one credit is entered', async () => {
       postOptions.payload.a2 = '1.2'
-      const res = await submitPostRequest(postOptions)
+      const res = await expectPostRequest(postOptions)
       expect(res.headers.location).toEqual(creditsPurchaseConstants.routes.CREDITS_PURCHASE_CREDITS_COST)
     })
 
     it('Should fail journey if no credits are entered', async () => {
-      const res = await submitPostRequest(postOptions, 200)
+      const res = await expectPostRequest(postOptions, 200)
       expect(res.payload).toContain('There is a problem')
       expect(res.payload).toContain('Enter at least one credit from the metric up to 2 decimal places, like 23.75')
     })
@@ -55,28 +60,28 @@ describe(url, () => {
       postOptions.payload.a2 = '0'
       postOptions.payload.a3 = '0.0'
       postOptions.payload.a4 = '0.00'
-      const res = await submitPostRequest(postOptions, 200)
+      const res = await expectPostRequest(postOptions, 200)
       expect(res.payload).toContain('There is a problem')
       expect(res.payload).toContain('Enter at least one credit from the metric up to 2 decimal places, like 23.75')
     })
 
     it('Should fail journey if more than two decimal places entered for a credit', async () => {
       postOptions.payload.a2 = '1.22222'
-      const res = await submitPostRequest(postOptions, 200)
+      const res = await expectPostRequest(postOptions, 200)
       expect(res.payload).toContain('There is a problem')
       expect(res.payload).toContain('Enter at least one credit from the metric up to 2 decimal places, like 23.75')
     })
 
     it('Should fail journey if credit entered is not a number', async () => {
       postOptions.payload.a2 = 'geoff'
-      const res = await submitPostRequest(postOptions, 200)
+      const res = await expectPostRequest(postOptions, 200)
       expect(res.payload).toContain('There is a problem')
       expect(res.payload).toContain('Enter at least one credit from the metric up to 2 decimal places, like 23.75')
     })
 
     it('Should fail journey if credit entered is more than 10 characters', async () => {
       postOptions.payload.a2 = '123456789012345678901234567890123456789012345678901234567890'
-      const res = await submitPostRequest(postOptions, 200)
+      const res = await expectPostRequest(postOptions, 200)
       expect(res.payload).toContain('There is a problem')
       expect(res.payload).toContain('Number of credits must be 10 characters or fewer')
     })

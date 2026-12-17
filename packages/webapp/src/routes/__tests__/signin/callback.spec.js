@@ -1,4 +1,9 @@
-import { submitGetRequest } from '../helpers/server'
+/*
+ * CDP Migration
+ * Changes: renamed test helpers to start with expect
+ */
+
+import { expectGetRequest } from '../helpers/server'
 import constants from '../../../utils/constants.js'
 
 const url = constants.routes.SIGNIN_CALLBACK
@@ -9,7 +14,7 @@ describe('Signin callback handler', () => {
     const options = {
       url
     }
-    const response = await submitGetRequest(options, 302)
+    const response = await expectGetRequest(options, 302)
     expect(response.headers.location).toEqual(constants.routes.MANAGE_BIODIVERSITY_GAINS)
   })
 
@@ -18,7 +23,7 @@ describe('Signin callback handler', () => {
     const options = {
       url
     }
-    const response = await submitGetRequest(options, 302)
+    const response = await expectGetRequest(options, 302)
     expect(response.headers.location).toEqual(constants.routes.MANAGE_BIODIVERSITY_GAINS)
   })
 
@@ -28,7 +33,7 @@ describe('Signin callback handler', () => {
     const options = {
       url
     }
-    const response = await submitGetRequest(options, 302)
+    const response = await expectGetRequest(options, 302)
     expect(response.headers.location).toEqual(constants.routes.BIODIVERSITY_GAIN_SITES)
   })
 })

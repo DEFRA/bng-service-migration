@@ -1,12 +1,13 @@
 /*
  * CDP Migration
  * Changes: tests are async and use isolateModulesAsync instead of done; removed
- *   a space from the end of a test name
+ *   a space from the end of a test name; renamed test helpers to start with
+ *   expect
  */
 
 import Session from '../../../__mocks__/session.js'
 import constants from '../../../utils/constants.js'
-import { submitGetRequest, submitPostRequest } from '../helpers/server.js'
+import { expectGetRequest, expectPostRequest } from '../helpers/server.js'
 import checkLandBoundaryFile from '../../land/check-land-boundary-file.js'
 import * as azureStorage from '../../../utils/azure-storage.js'
 const url = constants.routes.CHECK_LAND_BOUNDARY
@@ -16,10 +17,10 @@ jest.mock('../../../utils/azure-storage.js')
 describe(url, () => {
   describe('GET', () => {
     it(`should render the ${url.substring(1)} view`, async () => {
-      await submitGetRequest({ url })
+      await expectGetRequest({ url })
     })
     it(`should render the ${combinedCaseUrl.substring(1)} view`, async () => {
-      await submitGetRequest({ url: combinedCaseUrl })
+      await expectGetRequest({ url: combinedCaseUrl })
     })
   })
 
@@ -37,19 +38,19 @@ describe(url, () => {
     })
     it('should allow confirmation that the correct land boundary file has been uploaded', async () => {
       postOptions.payload.checkLandBoundary = constants.confirmLandBoundaryOptions.YES
-      await submitPostRequest(postOptions, 302, sessionData)
+      await expectPostRequest(postOptions, 302, sessionData)
     })
 
     it('should allow an alternative land boundary file to be uploaded', async () => {
       const spy = jest.spyOn(azureStorage, 'deleteBlobFromContainers')
       postOptions.payload.checkLandBoundary = constants.confirmLandBoundaryOptions.NO
-      const response = await submitPostRequest(postOptions, 302, sessionData)
+      const response = await expectPostRequest(postOptions, 302, sessionData)
       expect(response.headers.location).toBe(constants.routes.UPLOAD_LAND_BOUNDARY)
       expect(spy).toHaveBeenCalledTimes(0)
     })
 
     it('should detect an invalid response from user', async () => {
-      await submitPostRequest(postOptions, 500, sessionData)
+      await expectPostRequest(postOptions, 500, sessionData)
     })
     it('Ensure page uses referer if is set on post and grid reference is present', async () => {
       await jest.isolateModulesAsync(async () => {

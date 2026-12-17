@@ -1,9 +1,10 @@
 /*
  * CDP Migration
- * Changes: tests are async and use isolateModulesAsync instead of done
+ * Changes: tests are async and use isolateModulesAsync instead of done; renamed
+ *   test helpers to start with expect
  */
 
-import { submitGetRequest, uploadFile } from '../helpers/server.js'
+import { expectGetRequest, expectFileUpload } from '../helpers/server.js'
 import { recreateContainers } from '@defra/bng-azure-storage-test-utils'
 import constants from '../../../utils/constants.js'
 import * as azureStorage from '../../../utils/azure-storage.js'
@@ -15,7 +16,7 @@ const mockDataPath = 'packages/webapp/src/__mock-data__/uploads/local-land-charg
 describe('Local Land Charge upload controller tests', () => {
   describe('GET', () => {
     it(`should render the ${url.substring(1)} view`, async () => {
-      await submitGetRequest({ url })
+      await expectGetRequest({ url })
     })
   })
 
@@ -47,7 +48,7 @@ describe('Local Land Charge upload controller tests', () => {
           [constants.redisKeys.APPLICATION_TYPE]: constants.applicationTypes.REGISTRATION
         }
         baseConfig.referer = `'http://localhost:30000${url}`
-        await uploadFile(uploadConfig)
+        await expectFileUpload(uploadConfig)
         expect(spy).toHaveBeenCalledTimes(1)
       })
     })
@@ -63,7 +64,7 @@ describe('Local Land Charge upload controller tests', () => {
         uploadConfig.sessionData = {
           [constants.redisKeys.APPLICATION_TYPE]: constants.applicationTypes.REGISTRATION
         }
-        await uploadFile(uploadConfig)
+        await expectFileUpload(uploadConfig)
       })
     })
 
@@ -78,7 +79,7 @@ describe('Local Land Charge upload controller tests', () => {
         uploadConfig.sessionData = {
           [constants.redisKeys.APPLICATION_TYPE]: constants.applicationTypes.REGISTRATION
         }
-        await uploadFile(uploadConfig)
+        await expectFileUpload(uploadConfig)
       })
     })
 
@@ -91,7 +92,7 @@ describe('Local Land Charge upload controller tests', () => {
         uploadConfig.sessionData = {
           [constants.redisKeys.APPLICATION_TYPE]: constants.applicationTypes.REGISTRATION
         }
-        const res = await uploadFile(uploadConfig)
+        const res = await expectFileUpload(uploadConfig)
         expect(res.payload).toContain('There is a problem')
         expect(res.payload).toContain('The selected file must not be larger than 50MB')
       })
@@ -106,7 +107,7 @@ describe('Local Land Charge upload controller tests', () => {
         uploadConfig.sessionData = {
           [constants.redisKeys.APPLICATION_TYPE]: constants.applicationTypes.REGISTRATION
         }
-        const res = await uploadFile(uploadConfig)
+        const res = await expectFileUpload(uploadConfig)
         expect(res.payload).toContain('There is a problem')
         expect(res.payload).toContain(`The selected file must not be larger than ${process.env.MAX_GEOSPATIAL_LAND_BOUNDARY_UPLOAD_MB}MB`)
       })
@@ -121,7 +122,7 @@ describe('Local Land Charge upload controller tests', () => {
         uploadConfig.sessionData = {
           [constants.redisKeys.APPLICATION_TYPE]: constants.applicationTypes.REGISTRATION
         }
-        const res = await uploadFile(uploadConfig)
+        const res = await expectFileUpload(uploadConfig)
         expect(res.payload).toContain('There is a problem')
         expect(res.payload).toContain('The selected file is empty')
       })
@@ -136,7 +137,7 @@ describe('Local Land Charge upload controller tests', () => {
         uploadConfig.sessionData = {
           [constants.redisKeys.APPLICATION_TYPE]: constants.applicationTypes.REGISTRATION
         }
-        const res = await uploadFile(uploadConfig)
+        const res = await expectFileUpload(uploadConfig)
         expect(res.payload).toContain('There is a problem')
         expect(res.payload).toContain('The selected file must be a DOC, DOCX or PDF')
       })
@@ -150,7 +151,7 @@ describe('Local Land Charge upload controller tests', () => {
         uploadConfig.sessionData = {
           [constants.redisKeys.APPLICATION_TYPE]: constants.applicationTypes.REGISTRATION
         }
-        const res = await uploadFile(uploadConfig)
+        const res = await expectFileUpload(uploadConfig)
         expect(res.payload).toContain('There is a problem')
         expect(res.payload).toContain('Select a local land charge search certificate file')
       })
@@ -166,7 +167,7 @@ describe('Local Land Charge upload controller tests', () => {
         uploadConfig.sessionData = {
           [constants.redisKeys.APPLICATION_TYPE]: constants.applicationTypes.REGISTRATION
         }
-        await uploadFile(uploadConfig)
+        await expectFileUpload(uploadConfig)
       })
     })
 
@@ -180,7 +181,7 @@ describe('Local Land Charge upload controller tests', () => {
         uploadConfig.sessionData = {
           [constants.redisKeys.APPLICATION_TYPE]: constants.applicationTypes.REGISTRATION
         }
-        await uploadFile(uploadConfig)
+        await expectFileUpload(uploadConfig)
       })
     })
   })

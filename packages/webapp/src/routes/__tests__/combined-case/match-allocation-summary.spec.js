@@ -1,4 +1,9 @@
-import { submitGetRequest } from '../helpers/server.js'
+/*
+ * CDP Migration
+ * Changes: renamed test helpers to start with expect
+ */
+
+import { expectGetRequest } from '../helpers/server.js'
 import setDeveloperApplicationSession from '../../../__mocks__/developer-application-session.js'
 import applicant from '../../../__mocks__/applicant.js'
 import constants from '../../../utils/constants.js'
@@ -21,7 +26,7 @@ describe(url, () => {
     it(`should render the ${url.substring(1)} view`, async () => {
       const sessionData = {}
       sessionData[constants.redisKeys.COMBINED_CASE_MATCH_AVAILABLE_HABITATS_COMPLETE] = true
-      const res = await submitGetRequest({ url }, 200, sessionData)
+      const res = await expectGetRequest({ url }, 200, sessionData)
       expect(res.payload).not.toContain('Geoff')
     })
     it(`should render the ${url.substring(1)} view with matches`, async () => {
@@ -33,11 +38,11 @@ describe(url, () => {
       sessionData[constants.redisKeys.COMBINED_CASE_REGISTRATION_HABITATS] = [
         { id: '2', habitatType: 'Wetland', condition: 'Poor', size: 15, measurementUnits: 'hectares', module: 'Created', state: 'Hedge', processed: true }
       ]
-      const res = await submitGetRequest({ url }, 200, sessionData)
+      const res = await expectGetRequest({ url }, 200, sessionData)
       expect(res.payload).not.toContain('<a class=\\"govuk-link\\" href=\\"/combined-case/match-habitats?page=1\\">')
     })
     it(`should redirect to tasklist from ${url.substring(1)} view if matching not complete`, async () => {
-      const res = await submitGetRequest({ url }, 302)
+      const res = await expectGetRequest({ url }, 302)
       expect(res.headers.location).toEqual(constants.routes.COMBINED_CASE_TASK_LIST)
     })
   })

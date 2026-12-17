@@ -1,10 +1,11 @@
 /*
  * CDP Migration
- * Changes: tests are async and use isolateModulesAsync instead of done
+ * Changes: tests are async and use isolateModulesAsync instead of done; renamed
+ *   test helpers to start with expect
  */
 
 import Session from '../../../__mocks__/session.js'
-import { submitGetRequest, submitPostRequest } from '../helpers/server.js'
+import { expectGetRequest, expectPostRequest } from '../helpers/server.js'
 import constants from '../../../utils/constants.js'
 import habitatEnhancementsEndDate from '../../land/habitat-enhancements-end-date.js'
 
@@ -13,7 +14,7 @@ const url = constants.routes.ENHANCEMENT_WORKS_START_DATE
 describe(url, () => {
   describe('GET', () => {
     it(`should render the ${url.substring(1)} view`, async () => {
-      await submitGetRequest({ url })
+      await expectGetRequest({ url })
     })
 
     it(`should render the ${url.substring(1)} view date selected`, async () => {
@@ -58,7 +59,7 @@ describe(url, () => {
       postOptions.payload['enhancementWorkStartDate-month'] = '01'
       postOptions.payload['enhancementWorkStartDate-year'] = '2023'
       postOptions.payload.enhancementWorkStartDateOption = 'yes'
-      const response = await submitPostRequest(postOptions, 302, sessionData)
+      const response = await expectPostRequest(postOptions, 302, sessionData)
       expect(response.statusCode).toBe(302)
       expect(response.headers.location).toBe('/land/habitat-enhancements-end-date')
     })
@@ -68,7 +69,7 @@ describe(url, () => {
       postOptions.payload['enhancementWorkStartDate-month'] = ''
       postOptions.payload['enhancementWorkStartDate-year'] = ''
       postOptions.payload.enhancementWorkStartDateOption = 'yes'
-      const response = await submitPostRequest(postOptions, 200, sessionData)
+      const response = await expectPostRequest(postOptions, 200, sessionData)
       expect(response.statusCode).toBe(200)
       expect(response.result.indexOf('There is a problem')).toBeGreaterThan(1)
     })
@@ -78,7 +79,7 @@ describe(url, () => {
       postOptions.payload['enhancementWorkStartDate-month'] = '01'
       postOptions.payload['enhancementWorkStartDate-year'] = '2022'
       postOptions.payload.enhancementWorkStartDateOption = 'yes'
-      const response = await submitPostRequest(postOptions, 200, sessionData)
+      const response = await expectPostRequest(postOptions, 200, sessionData)
       expect(response.statusCode).toBe(200)
       expect(response.result.indexOf('There is a problem')).toBeGreaterThan(1)
     })
@@ -88,7 +89,7 @@ describe(url, () => {
       postOptions.payload['enhancementWorkStartDate-month'] = ''
       postOptions.payload['enhancementWorkStartDate-year'] = '2022'
       postOptions.payload.enhancementWorkStartDateOption = 'yes'
-      const response = await submitPostRequest(postOptions, 200, sessionData)
+      const response = await expectPostRequest(postOptions, 200, sessionData)
       expect(response.statusCode).toBe(200)
       expect(response.result.indexOf('There is a problem')).toBeGreaterThan(1)
     })
@@ -98,7 +99,7 @@ describe(url, () => {
       postOptions.payload['enhancementWorkStartDate-month'] = '01'
       postOptions.payload['enhancementWorkStartDate-year'] = ''
       postOptions.payload.enhancementWorkStartDateOption = 'yes'
-      const response = await submitPostRequest(postOptions, 200, sessionData)
+      const response = await expectPostRequest(postOptions, 200, sessionData)
       expect(response.statusCode).toBe(200)
       expect(response.result.indexOf('There is a problem')).toBeGreaterThan(1)
     })
@@ -108,7 +109,7 @@ describe(url, () => {
       postOptions.payload['enhancementWorkStartDate-month'] = 'zz'
       postOptions.payload['enhancementWorkStartDate-year'] = 'cc'
       postOptions.payload.enhancementWorkStartDateOption = 'yes'
-      const response = await submitPostRequest(postOptions, 200, sessionData)
+      const response = await expectPostRequest(postOptions, 200, sessionData)
       expect(response.statusCode).toBe(200)
       expect(response.result.indexOf('There is a problem')).toBeGreaterThan(1)
     })
@@ -118,7 +119,7 @@ describe(url, () => {
       postOptions.payload['enhancementWorkStartDate-month'] = '11'
       postOptions.payload['enhancementWorkStartDate-year'] = '2020'
       postOptions.payload.enhancementWorkStartDateOption = 'yes'
-      const response = await submitPostRequest(postOptions, 200, sessionData)
+      const response = await expectPostRequest(postOptions, 200, sessionData)
       expect(response.statusCode).toBe(200)
       expect(response.result.indexOf('There is a problem')).toBeGreaterThan(1)
     })
@@ -128,7 +129,7 @@ describe(url, () => {
       postOptions.payload['enhancementWorkStartDate-month'] = '23'
       postOptions.payload['enhancementWorkStartDate-year'] = '2020'
       postOptions.payload.enhancementWorkStartDateOption = 'yes'
-      const response = await submitPostRequest(postOptions, 200, sessionData)
+      const response = await expectPostRequest(postOptions, 200, sessionData)
       expect(response.statusCode).toBe(200)
       expect(response.result.indexOf('There is a problem')).toBeGreaterThan(1)
     })
@@ -138,7 +139,7 @@ describe(url, () => {
       postOptions.payload['enhancementWorkStartDate-month'] = '23'
       postOptions.payload['enhancementWorkStartDate-year'] = '2a20'
       postOptions.payload.enhancementWorkStartDateOption = 'yes'
-      const response = await submitPostRequest(postOptions, 200, sessionData)
+      const response = await expectPostRequest(postOptions, 200, sessionData)
       expect(response.statusCode).toBe(200)
       expect(response.result.indexOf('There is a problem')).toBeGreaterThan(1)
     })
@@ -153,14 +154,14 @@ describe(url, () => {
       postOptions.payload['enhancementWorkStartDate-month'] = month
       postOptions.payload['enhancementWorkStartDate-year'] = year
       postOptions.payload.enhancementWorkStartDateOption = 'yes'
-      const response = await submitPostRequest(postOptions, 200, sessionData)
+      const response = await expectPostRequest(postOptions, 200, sessionData)
       expect(response.statusCode).toBe(200)
       expect(response.payload).toContain('There is a problem')
       expect(response.payload).toContain('Start date cannot be in the future')
     })
     it('should fail if no option selected and continue', async () => {
       postOptions.payload = {}
-      const response = await submitPostRequest(postOptions, 200, sessionData)
+      const response = await expectPostRequest(postOptions, 200, sessionData)
       expect(response.payload).toContain('There is a problem')
       expect(response.payload).toContain('Select yes if the habitat enhancement works have started')
     })

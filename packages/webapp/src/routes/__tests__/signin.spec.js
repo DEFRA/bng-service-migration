@@ -1,4 +1,9 @@
-import { submitGetRequest } from './helpers/server.js'
+/*
+ * CDP Migration
+ * Changes: renamed test helpers to start with expect
+ */
+
+import { expectGetRequest } from './helpers/server.js'
 import constants from '../../utils/constants.js'
 const url = constants.routes.SIGNIN
 
@@ -8,7 +13,7 @@ describe('Signin handler', () => {
       url,
       auth: false
     }
-    const response = await submitGetRequest(options, 302)
+    const response = await expectGetRequest(options, 302)
     expect(response.headers.location).toEqual('signin-url')
   })
 
@@ -17,7 +22,7 @@ describe('Signin handler', () => {
     const options = {
       url
     }
-    const response = await submitGetRequest(options, 302)
+    const response = await expectGetRequest(options, 302)
     expect(response.headers.location).toEqual(constants.routes.MANAGE_BIODIVERSITY_GAINS)
   })
 
@@ -26,7 +31,7 @@ describe('Signin handler', () => {
     const options = {
       url
     }
-    const response = await submitGetRequest(options, 302)
+    const response = await expectGetRequest(options, 302)
     expect(response.headers.location).toEqual(constants.routes.MANAGE_BIODIVERSITY_GAINS)
   })
 
@@ -36,7 +41,7 @@ describe('Signin handler', () => {
     const options = {
       url
     }
-    const response = await submitGetRequest(options, 302)
+    const response = await expectGetRequest(options, 302)
     expect(response.headers.location).toEqual(constants.routes.BIODIVERSITY_GAIN_SITES)
   })
 
@@ -44,7 +49,7 @@ describe('Signin handler', () => {
     const options = {
       url: `${url}?reselect=true`
     }
-    const response = await submitGetRequest(options, 302)
+    const response = await expectGetRequest(options, 302)
     expect(response.headers.location).toEqual('signin-url')
   })
 
@@ -52,6 +57,6 @@ describe('Signin handler', () => {
     const options = {
       url: `${url}?reselect=sdfsdfs`
     }
-    await submitGetRequest(options, 400)
+    await expectGetRequest(options, 400)
   })
 })

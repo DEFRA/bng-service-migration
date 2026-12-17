@@ -1,11 +1,16 @@
-import { submitGetRequest, submitPostRequest } from '../helpers/server.js'
+/*
+ * CDP Migration
+ * Changes: renamed test helpers to start with expect
+ */
+
+import { expectGetRequest, expectPostRequest } from '../helpers/server.js'
 import constants from '../../../utils/constants.js'
 const url = constants.routes.DEVELOPER_CLIENTS_NAME
 
 describe(url, () => {
   describe('GET', () => {
     it(`should render the ${url.substring(1)} view`, async () => {
-      await submitGetRequest({ url })
+      await expectGetRequest({ url })
     })
   })
   describe('POST', () => {
@@ -22,7 +27,7 @@ describe(url, () => {
       sessionData[constants.redisKeys.DEVELOPER_LANDOWNER_OR_LEASEHOLDER] = constants.DEVELOPER_IS_LANDOWNER_OR_LEASEHOLDER.YES
       postOptions.payload.firstName = 'Tom'
       postOptions.payload.lastName = 'Smith'
-      const res = await submitPostRequest(postOptions, 302, sessionData)
+      const res = await expectPostRequest(postOptions, 302, sessionData)
       expect(res.headers.location).toEqual(constants.routes.DEVELOPER_UPLOAD_WRITTEN_AUTHORISATION)
     })
 
@@ -31,12 +36,12 @@ describe(url, () => {
       sessionData[constants.redisKeys.DEVELOPER_LANDOWNER_OR_LEASEHOLDER] = constants.DEVELOPER_IS_LANDOWNER_OR_LEASEHOLDER.NO
       postOptions.payload.firstName = 'Tom'
       postOptions.payload.lastName = 'Smith'
-      const res = await submitPostRequest(postOptions, 302, sessionData)
+      const res = await expectPostRequest(postOptions, 302, sessionData)
       expect(res.headers.location).toEqual(constants.routes.DEVELOPER_NEED_PROOF_OF_PERMISSION)
     })
 
     it('Should fail journey if no first name and no last name are provided', async () => {
-      const res = await submitPostRequest(postOptions, 200)
+      const res = await expectPostRequest(postOptions, 200)
       expect(res.payload).toContain('There is a problem')
       expect(res.payload).toContain('Enter first name')
       expect(res.payload).toContain('Enter last name')
@@ -45,7 +50,7 @@ describe(url, () => {
     it('Should fail journey if no first name is provided', async () => {
       postOptions.payload.lastName = 'Smith'
 
-      const res = await submitPostRequest(postOptions, 200)
+      const res = await expectPostRequest(postOptions, 200)
       expect(res.payload).toContain('There is a problem')
       expect(res.payload).toContain('Enter first name')
     })
@@ -53,7 +58,7 @@ describe(url, () => {
     it('Should fail journey if no last name is provided', async () => {
       postOptions.payload.firstName = 'Tom'
 
-      const res = await submitPostRequest(postOptions, 200)
+      const res = await expectPostRequest(postOptions, 200)
       expect(res.payload).toContain('There is a problem')
       expect(res.payload).toContain('Enter last name')
     })
@@ -62,7 +67,7 @@ describe(url, () => {
       postOptions.payload.firstName = 'SmithSmithSmithSmithSmithSmithSmithSmithSmithSmithSmith'
       postOptions.payload.lastName = 'Smith'
 
-      const res = await submitPostRequest(postOptions, 200)
+      const res = await expectPostRequest(postOptions, 200)
       expect(res.payload).toContain('There is a problem')
       expect(res.payload).toContain('First name must be 50 characters or fewer')
     })
@@ -70,7 +75,7 @@ describe(url, () => {
     it('Should fail journey if first name is over 50 characters and last name is empty', async () => {
       postOptions.payload.firstName = 'SmithSmithSmithSmithSmithSmithSmithSmithSmithSmithSmith'
 
-      const res = await submitPostRequest(postOptions, 200)
+      const res = await expectPostRequest(postOptions, 200)
       expect(res.payload).toContain('There is a problem')
       expect(res.payload).toContain('First name must be 50 characters or fewer')
       expect(res.payload).toContain('Enter last name')

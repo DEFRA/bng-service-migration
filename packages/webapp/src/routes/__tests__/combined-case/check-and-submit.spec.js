@@ -1,4 +1,9 @@
-import { submitGetRequest } from '../helpers/server.js'
+/*
+ * CDP Migration
+ * Changes: renamed test helpers to start with expect
+ */
+
+import { expectGetRequest } from '../helpers/server.js'
 import combinedCaseApplicationData from '../../../__mocks__/combined-case-application-data.js'
 import setDeveloperApplicationSession from '../../../__mocks__/combined-case-application-session.js'
 import applicant from '../../../__mocks__/applicant.js'
@@ -36,7 +41,7 @@ describe(url, () => {
     it(`should render the ${url.substring(1)} view `, async () => {
       jest.spyOn(taskListUtil, 'getTaskList').mockReturnValue({ canSubmit: true })
 
-      const res = await submitGetRequest({ url }, 200, combinedCaseApplicationData)
+      const res = await expectGetRequest({ url }, 200, combinedCaseApplicationData)
       expect(res.payload).not.toContain('Geoff')
     })
 
@@ -45,14 +50,14 @@ describe(url, () => {
       const session = {
         [constants.redisKeys.COMBINED_CASE_APPLICATION_SUBMITTED]: true
       }
-      const res = await submitGetRequest({ url }, 302, { ...combinedCaseApplicationData, ...session })
+      const res = await expectGetRequest({ url }, 302, { ...combinedCaseApplicationData, ...session })
       expect(res.payload).not.toContain('Geoff')
     })
 
     it('should redirect the view for an organisation application when canSubmit is false', async () => {
       jest.spyOn(taskListUtil, 'getTaskList').mockReturnValue({ canSubmit: false })
 
-      const res = await submitGetRequest({ url }, 302, combinedCaseApplicationData)
+      const res = await expectGetRequest({ url }, 302, combinedCaseApplicationData)
       expect(res.payload).not.toContain('Geoff')
     })
   })

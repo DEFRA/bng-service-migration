@@ -1,7 +1,12 @@
+/*
+ * CDP Migration
+ * Changes: renamed test helpers to start with expect
+ */
+
 import Session from '../../../__mocks__/session.js'
 import applicationSubmitted from '../../developer/application-submitted.js'
 import constants from '../../../utils/constants.js'
-import { submitGetRequest } from '../helpers/server.js'
+import { expectGetRequest } from '../helpers/server.js'
 import setDeveloperApplicationSession from '../../../__mocks__/developer-application-session'
 import paymentConstants from '../../../payment/constants.js'
 import savePayment from '../../../payment/save-payment.js'
@@ -29,7 +34,7 @@ describe(url, () => {
     it('should render display the correct fee', async () => {
       const session = setDeveloperApplicationSession()
       savePayment(session, paymentConstants.ALLOCATION, 'TEST-1234')
-      const res = await submitGetRequest({ url }, 200, session.values)
+      const res = await expectGetRequest({ url }, 200, session.values)
       expect(res.payload).toContain('£45')
     })
   })

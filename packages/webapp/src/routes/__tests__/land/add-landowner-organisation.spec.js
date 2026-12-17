@@ -1,4 +1,9 @@
-import { submitGetRequest, submitPostRequest } from '../helpers/server.js'
+/*
+ * CDP Migration
+ * Changes: renamed test helpers to start with expect
+ */
+
+import { expectGetRequest, expectPostRequest } from '../helpers/server.js'
 import constants from '../../../utils/constants.js'
 
 const url = constants.routes.ADD_LANDOWNER_ORGANISATION
@@ -34,17 +39,17 @@ describe(url, () => {
 
   describe('GET', () => {
     it(`should render the ${url.substring(1)} view`, async () => {
-      const response = await submitGetRequest({ url })
+      const response = await expectGetRequest({ url })
       expect(response.statusCode).toBe(200)
     })
     it('should return an error for empty id in query string', async () => {
       const queryUrl = url + '?id='
-      const response = await submitGetRequest({ url: queryUrl }, 400)
+      const response = await expectGetRequest({ url: queryUrl }, 400)
       expect(response.statusCode).toBe(400)
     })
     it('should return an error for invalid id in query string', async () => {
       const queryUrl = url + '?id=$'
-      const response = await submitGetRequest({ url: queryUrl }, 400)
+      const response = await expectGetRequest({ url: queryUrl }, 400)
       expect(response.statusCode).toBe(400)
     })
     it(`should render the ${url.substring(1)} view with landowner organisation that user wants to change`, async () => {
@@ -101,12 +106,12 @@ describe(url, () => {
     })
     it('should return an error for empty id in query string', async () => {
       const queryUrl = url + '?id='
-      const response = await submitPostRequest({ url: queryUrl }, 400)
+      const response = await expectPostRequest({ url: queryUrl }, 400)
       expect(response.statusCode).toBe(400)
     })
     it('should return an error for invalid id in query string', async () => {
       const queryUrl = url + '?id=$'
-      const response = await submitPostRequest({ url: queryUrl }, 400)
+      const response = await expectPostRequest({ url: queryUrl }, 400)
       expect(response.statusCode).toBe(400)
     })
     it('should edit landowner to legal agreement and redirect to CHECK_LANDOWNERS page by using id', async () => {

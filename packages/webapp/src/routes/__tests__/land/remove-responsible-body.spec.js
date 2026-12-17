@@ -1,4 +1,9 @@
-import { submitGetRequest, submitPostRequest } from '../helpers/server.js'
+/*
+ * CDP Migration
+ * Changes: renamed test helpers to start with expect
+ */
+
+import { expectGetRequest, expectPostRequest } from '../helpers/server.js'
 import constants from '../../../utils/constants.js'
 const url = constants.routes.REMOVE_RESPONSIBLE_BODY
 
@@ -33,16 +38,16 @@ describe(url, () => {
 
   describe('GET', () => {
     it(`should render the ${url.substring(1)} view`, async () => {
-      await submitGetRequest({ url })
+      await expectGetRequest({ url })
     })
     it('should return an error for empty id in query string', async () => {
       const queryUrl = url + '?id='
-      const response = await submitGetRequest({ url: queryUrl }, 400)
+      const response = await expectGetRequest({ url: queryUrl }, 400)
       expect(response.statusCode).toBe(400)
     })
     it('should return an error for invalid id in query string', async () => {
       const queryUrl = url + '?id=$'
-      const response = await submitGetRequest({ url: queryUrl }, 400)
+      const response = await expectGetRequest({ url: queryUrl }, 400)
       expect(response.statusCode).toBe(400)
     })
     it('should show correct responsible body to be removed', async () => {
@@ -85,12 +90,12 @@ describe(url, () => {
 
     it('should return an error for empty id in query string', async () => {
       const queryUrl = url + '?id='
-      const response = await submitPostRequest({ url: queryUrl }, 400)
+      const response = await expectPostRequest({ url: queryUrl }, 400)
       expect(response.statusCode).toBe(400)
     })
     it('should return an error for invalid id in query string', async () => {
       const queryUrl = url + '?id=$'
-      const response = await submitPostRequest({ url: queryUrl }, 400)
+      const response = await expectPostRequest({ url: queryUrl }, 400)
       expect(response.statusCode).toBe(400)
     })
     it('Should continue journey to CHECK_RESPONSIBLE_BODIES if no is chosen', async () => {

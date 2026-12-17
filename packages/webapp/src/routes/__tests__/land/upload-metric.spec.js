@@ -2,10 +2,10 @@
  * CDP Migration
  * Changes: tests are async and use isolateModulesAsync instead of done; skipped
  *   offsite totals test checks the file is accepted; removed a duplicate upload
- *   failure test
+ *   failure test; renamed test helpers to start with expect
  */
 
-import { submitGetRequest, submitPostRequest, uploadFile } from '../helpers/server.js'
+import { expectGetRequest, expectPostRequest, expectFileUpload } from '../helpers/server.js'
 import { recreateContainers } from '@defra/bng-azure-storage-test-utils'
 import constants from '../../../utils/constants'
 import * as azureStorage from '../../../utils/azure-storage.js'
@@ -17,7 +17,7 @@ const mockDataPath = 'packages/webapp/src/__mock-data__/uploads/metric-file'
 describe('Metric file upload controller tests', () => {
   describe('GET', () => {
     it(`should render the ${url.substring(1)} view`, async () => {
-      await submitGetRequest({ url })
+      await expectGetRequest({ url })
     })
   })
 
@@ -53,7 +53,7 @@ describe('Metric file upload controller tests', () => {
           referer: 'http://localhost:30000/land/register-land-task-list'
         }
         uploadConfig.sessionData[`${constants.redisKeys.APPLICATION_TYPE}`] = constants.applicationTypes.REGISTRATION
-        await uploadFile(uploadConfig)
+        await expectFileUpload(uploadConfig)
         expect(spy).toHaveBeenCalledTimes(1)
       })
     }, 300000)
@@ -68,7 +68,7 @@ describe('Metric file upload controller tests', () => {
           referer: 'http://localhost:30000/land/register-land-task-list'
         }
         uploadConfig.sessionData[`${constants.redisKeys.APPLICATION_TYPE}`] = constants.applicationTypes.REGISTRATION
-        await uploadFile(uploadConfig)
+        await expectFileUpload(uploadConfig)
         expect(spy).toHaveBeenCalledTimes(1)
       })
     }, 300000)
@@ -78,7 +78,7 @@ describe('Metric file upload controller tests', () => {
         const uploadConfig = getBaseConfig()
         uploadConfig.filePath = `${mockDataPath}/metric-file.xlsx`
         uploadConfig.sessionData[`${constants.redisKeys.APPLICATION_TYPE}`] = constants.applicationTypes.REGISTRATION
-        await uploadFile(uploadConfig)
+        await expectFileUpload(uploadConfig)
       })
     })
 
@@ -88,7 +88,7 @@ describe('Metric file upload controller tests', () => {
         uploadConfig.hasError = true
         uploadConfig.filePath = `${mockDataPath}/wrong-extension.txt`
         uploadConfig.sessionData[`${constants.redisKeys.APPLICATION_TYPE}`] = constants.applicationTypes.REGISTRATION
-        const res = await uploadFile(uploadConfig)
+        const res = await expectFileUpload(uploadConfig)
         expect(res.payload).toContain('There is a problem')
         expect(res.payload).toContain('The selected file must be an XLSM or XLSX')
       })
@@ -99,7 +99,7 @@ describe('Metric file upload controller tests', () => {
         const uploadConfig = getBaseConfig()
         uploadConfig.hasError = true
         uploadConfig.sessionData[`${constants.redisKeys.APPLICATION_TYPE}`] = constants.applicationTypes.REGISTRATION
-        const res = await uploadFile(uploadConfig)
+        const res = await expectFileUpload(uploadConfig)
         expect(res.payload).toContain('There is a problem')
         expect(res.payload).toContain('Select a statutory biodiversity metric')
       })
@@ -111,7 +111,7 @@ describe('Metric file upload controller tests', () => {
         uploadConfig.hasError = true
         uploadConfig.filePath = `${mockDataPath}/empty-metric-file.xlsx`
         uploadConfig.sessionData[`${constants.redisKeys.APPLICATION_TYPE}`] = constants.applicationTypes.REGISTRATION
-        const res = await uploadFile(uploadConfig)
+        const res = await expectFileUpload(uploadConfig)
         expect(res.payload).toContain('There is a problem')
         expect(res.payload).toContain('The selected file is empty')
       })
@@ -123,7 +123,7 @@ describe('Metric file upload controller tests', () => {
         uploadConfig.hasError = true
         uploadConfig.filePath = `${mockDataPath}/big-metric.xlsx`
         uploadConfig.sessionData[`${constants.redisKeys.APPLICATION_TYPE}`] = constants.applicationTypes.REGISTRATION
-        const res = await uploadFile(uploadConfig)
+        const res = await expectFileUpload(uploadConfig)
         expect(res.payload).toContain('There is a problem')
         expect(res.payload).toContain('The selected file must not be larger than 50MB')
       })
@@ -136,7 +136,7 @@ describe('Metric file upload controller tests', () => {
         uploadConfig.hasError = true
         uploadConfig.filePath = `${mockDataPath}/50MB.xlsx`
         uploadConfig.sessionData[`${constants.redisKeys.APPLICATION_TYPE}`] = constants.applicationTypes.REGISTRATION
-        const res = await uploadFile(uploadConfig)
+        const res = await expectFileUpload(uploadConfig)
         expect(res.payload).toContain('There is a problem')
         expect(res.payload).toContain(`The selected file must not be larger than ${process.env.MAX_METRIC_UPLOAD_MB}MB`)
       })
@@ -151,7 +151,7 @@ describe('Metric file upload controller tests', () => {
         config.hasError = true
         config.postProcess.errorMessage = constants.uploadErrors.notValidMetric
         config.sessionData[`${constants.redisKeys.APPLICATION_TYPE}`] = constants.applicationTypes.REGISTRATION
-        const response = await uploadFile(config)
+        const response = await expectFileUpload(config)
         expect(response.result).toContain('The selected file is not a valid Metric')
         expect(spy).toHaveBeenCalledTimes(1)
       })
@@ -170,7 +170,7 @@ describe('Metric file upload controller tests', () => {
           areOffsiteTotalsCorrect: false
         }
         config.sessionData[`${constants.redisKeys.APPLICATION_TYPE}`] = constants.applicationTypes.REGISTRATION
-        const response = await uploadFile(config)
+        const response = await expectFileUpload(config)
         expect(response.result).toContain('The selected file must use the statutory biodiversity metric')
         expect(spy).toHaveBeenCalledTimes(1)
       })
@@ -189,7 +189,7 @@ describe('Metric file upload controller tests', () => {
           areOffsiteTotalsCorrect: false
         }
         config.sessionData[`${constants.redisKeys.APPLICATION_TYPE}`] = constants.applicationTypes.REGISTRATION
-        const response = await uploadFile(config)
+        const response = await expectFileUpload(config)
         expect(response.result).toContain('The selected file does not have enough data')
         expect(spy).toHaveBeenCalledTimes(1)
       })
@@ -208,7 +208,7 @@ describe('Metric file upload controller tests', () => {
           isDraftVersion: true
         }
         config.sessionData[`${constants.redisKeys.APPLICATION_TYPE}`] = constants.applicationTypes.REGISTRATION
-        const response = await uploadFile(config)
+        const response = await expectFileUpload(config)
         expect(response.result).toContain('The selected file must not be a draft version')
         expect(spy).toHaveBeenCalledTimes(1)
       })
@@ -228,7 +228,7 @@ describe('Metric file upload controller tests', () => {
           isDraftVersion: false
         }
         config.sessionData[`${constants.redisKeys.APPLICATION_TYPE}`] = constants.applicationTypes.REGISTRATION
-        const response = await uploadFile(config)
+        const response = await expectFileUpload(config)
         expect(response.headers.location).toEqual(constants.routes.CHECK_UPLOAD_METRIC)
         expect(spy).not.toHaveBeenCalled()
       })
@@ -241,14 +241,14 @@ describe('Metric file upload controller tests', () => {
         config.generateHandleEventsError = true
         config.hasError = true
         config.sessionData[`${constants.redisKeys.APPLICATION_TYPE}`] = constants.applicationTypes.REGISTRATION
-        const response = await uploadFile(config)
+        const response = await expectFileUpload(config)
         expect(response.payload).toContain(constants.uploadErrors.uploadFailure)
       })
     })
 
     it('should handle failAction of upload route', async () => {
       const expectedStatusCode = 415
-      const res = await submitPostRequest({ url, payload: { parse: true } }, expectedStatusCode)
+      const res = await expectPostRequest({ url, payload: { parse: true } }, expectedStatusCode)
       expect(res.statusCode).toEqual(expectedStatusCode)
     })
   })

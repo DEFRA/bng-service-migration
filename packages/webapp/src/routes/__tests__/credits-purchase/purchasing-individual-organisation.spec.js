@@ -1,5 +1,10 @@
+/*
+ * CDP Migration
+ * Changes: renamed test helpers to start with expect
+ */
+
 import creditsPurchaseConstants from '../../../utils/credits-purchase-constants.js'
-import { submitGetRequest, submitPostRequest } from '../helpers/server.js'
+import { expectGetRequest, expectPostRequest } from '../helpers/server.js'
 
 const url = creditsPurchaseConstants.routes.CREDITS_PURCHASE_INDIVIDUAL_OR_ORG
 
@@ -26,7 +31,7 @@ describe(url, () => {
     }
 
     it(`should render the ${url.substring(1)} view without any selection`, async () => {
-      await submitGetRequest({ url }, 200, { 'estimator-credits-user-type': 'individual' }, { expectedNumberOfPostJsonCalls: 0 })
+      await expectGetRequest({ url }, 200, { 'estimator-credits-user-type': 'individual' }, { expectedNumberOfPostJsonCalls: 0 })
     })
 
     it(`should render the ${url.substring(1)} view with individual selected`, async () => {
@@ -93,36 +98,36 @@ describe(url, () => {
     })
     it('should redirect to the check Defra account details page when individual is chosen and signed in as an individual', async () => {
       postOptions.payload.userType = creditsPurchaseConstants.applicantTypes.INDIVIDUAL
-      const response = await submitPostRequest(postOptions, 302, null, { expectedNumberOfPostJsonCalls: 1 })
+      const response = await expectPostRequest(postOptions, 302, null, { expectedNumberOfPostJsonCalls: 1 })
       expect(response.request.response.headers.location).toBe(creditsPurchaseConstants.routes.CREDITS_PURCHASE_CHECK_DEFRA_ACCOUNT_DETAILS)
     })
     it('should redirect to the check Defra account details page when organisation is chosen and signed in representing an organisation', async () => {
       postOptions.payload.userType = creditsPurchaseConstants.applicantTypes.ORGANISATION
       postOptions.auth = organisationAuth
-      const response = await submitPostRequest(postOptions, 302, null, { expectedNumberOfPostJsonCalls: 1 })
+      const response = await expectPostRequest(postOptions, 302, null, { expectedNumberOfPostJsonCalls: 1 })
       expect(response.request.response.headers.location).toBe(creditsPurchaseConstants.routes.CREDITS_PURCHASE_CHECK_DEFRA_ACCOUNT_DETAILS)
     })
     it('should redisplay the credits individual or organisation page when no applicant type is chosen', async () => {
-      const response = await submitPostRequest(postOptions, 200)
+      const response = await expectPostRequest(postOptions, 200)
       expect(response.payload).toContain('There is a problem')
       expect(response.payload).toContain('Select if you are applying as an individual or as part of an organisation')
     })
     it('should redirect to the Defra account not linked page when organisation is chosen, the user signed is in as an individual and no organisation is linked to their Defra account', async () => {
       postOptions.payload.userType = creditsPurchaseConstants.applicantTypes.ORGANISATION
-      const response = await submitPostRequest(postOptions, 302, null, { expectedNumberOfPostJsonCalls: 1 })
+      const response = await expectPostRequest(postOptions, 302, null, { expectedNumberOfPostJsonCalls: 1 })
       expect(response.request.response.headers.location).toBe(creditsPurchaseConstants.routes.CREDITS_PURCHASE_DEFRA_ACCOUNT_NOT_LINKED)
     })
     it('should redisplay the credits individual or organisation page when organisation is chosen, the user signed is in as an individual and at least one organisation is linked to their Defra account', async () => {
       postOptions.payload.userType = creditsPurchaseConstants.applicantTypes.ORGANISATION
       postOptions.auth = userSignInWithOrganisationLinkedToDefraAccountAuth
-      const response = await submitPostRequest(postOptions, 200)
+      const response = await expectPostRequest(postOptions, 200)
       expect(response.payload).toContain('There is a problem')
       expect(response.payload).toContain(individualSignInErrorMessage)
     })
     it('should redisplay the credits individual or organisation page when individual is chosen and signed in representing an organisation', async () => {
       postOptions.payload.userType = creditsPurchaseConstants.applicantTypes.INDIVIDUAL
       postOptions.auth = organisationAuth
-      const response = await submitPostRequest(postOptions, 200)
+      const response = await expectPostRequest(postOptions, 200)
       expect(response.payload).toContain('There is a problem')
       expect(response.payload).toContain(organisationSignInErrorMessage)
     })

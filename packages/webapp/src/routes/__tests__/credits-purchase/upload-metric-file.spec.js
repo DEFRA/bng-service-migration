@@ -1,10 +1,11 @@
 /*
  * CDP Migration
  * Changes: tests are async and use isolateModulesAsync instead of done; removed
- *   a duplicate upload failure test; removed an Object.assign that did nothing
+ *   a duplicate upload failure test; removed an Object.assign that did nothing;
+ *   renamed test helpers to start with expect
  */
 
-import { submitGetRequest, submitPostRequest, uploadFile } from '../helpers/server.js'
+import { expectGetRequest, expectPostRequest, expectFileUpload } from '../helpers/server.js'
 import { recreateContainers } from '@defra/bng-azure-storage-test-utils'
 import * as azureStorage from '../../../utils/azure-storage.js'
 import creditsPurchaseConstants from '../../../utils/credits-purchase-constants.js'
@@ -17,7 +18,7 @@ const mockDataPath = 'packages/webapp/src/__mock-data__/uploads/metric-file'
 describe('Metric file upload controller tests', () => {
   describe('GET', () => {
     it(`should render the ${url.substring(1)} view`, async () => {
-      await submitGetRequest({ url })
+      await expectGetRequest({ url })
     })
   })
 
@@ -48,7 +49,7 @@ describe('Metric file upload controller tests', () => {
         const uploadConfig = getBaseConfig()
         uploadConfig.hasError = false
         uploadConfig.filePath = `${mockDataPath}/metric-file-4.1.xlsm`
-        await uploadFile(uploadConfig)
+        await expectFileUpload(uploadConfig)
       })
     }, 300000)
 
@@ -57,7 +58,7 @@ describe('Metric file upload controller tests', () => {
         const uploadConfig = getBaseConfig()
         uploadConfig.hasError = false
         uploadConfig.filePath = `${mockDataPath}/metric-file-4.1-feb24.xlsm`
-        await uploadFile(uploadConfig)
+        await expectFileUpload(uploadConfig)
       })
     }, 300000)
 
@@ -66,7 +67,7 @@ describe('Metric file upload controller tests', () => {
         const uploadConfig = getBaseConfig()
         uploadConfig.hasError = true
         uploadConfig.filePath = `${mockDataPath}/wrong-extension.txt`
-        const res = await uploadFile(uploadConfig)
+        const res = await expectFileUpload(uploadConfig)
         expect(res.result).toContain('There is a problem')
         expect(res.result).toContain('The selected file must be an XLSM or XLSX')
       })
@@ -76,7 +77,7 @@ describe('Metric file upload controller tests', () => {
       await jest.isolateModulesAsync(async () => {
         const uploadConfig = getBaseConfig()
         uploadConfig.hasError = true
-        const res = await uploadFile(uploadConfig)
+        const res = await expectFileUpload(uploadConfig)
         expect(res.result).toContain('There is a problem')
         expect(res.result).toContain('Select a statutory biodiversity metric')
       })
@@ -87,7 +88,7 @@ describe('Metric file upload controller tests', () => {
         const uploadConfig = getBaseConfig()
         uploadConfig.hasError = true
         uploadConfig.filePath = `${mockDataPath}/empty-metric-file.xlsx`
-        const res = await uploadFile(uploadConfig)
+        const res = await expectFileUpload(uploadConfig)
         expect(res.result).toContain('There is a problem')
         expect(res.result).toContain('The selected file is empty')
       })
@@ -98,7 +99,7 @@ describe('Metric file upload controller tests', () => {
         const uploadConfig = getBaseConfig()
         uploadConfig.hasError = true
         uploadConfig.filePath = `${mockDataPath}/big-metric.xlsx`
-        const res = await uploadFile(uploadConfig)
+        const res = await expectFileUpload(uploadConfig)
         expect(res.result).toContain('There is a problem')
         expect(res.result).toContain(`The selected file must not be larger than ${process.env.MAX_METRIC_UPLOAD_MB}MB`)
       })
@@ -110,7 +111,7 @@ describe('Metric file upload controller tests', () => {
         const uploadConfig = getBaseConfig()
         uploadConfig.hasError = true
         uploadConfig.filePath = `${mockDataPath}/50MB.xlsx`
-        const res = await uploadFile(uploadConfig)
+        const res = await expectFileUpload(uploadConfig)
         expect(res.payload).toContain('There is a problem')
         expect(res.payload).toContain(`The selected file must not be larger than ${process.env.MAX_METRIC_UPLOAD_MB}MB`)
       })
@@ -128,7 +129,7 @@ describe('Metric file upload controller tests', () => {
           isOffsiteDataPresent: false,
           areOffsiteTotalsCorrect: false
         }
-        const response = await uploadFile(config)
+        const response = await expectFileUpload(config)
         expect(response.result).toContain('The selected file must use the statutory biodiversity metric')
         expect(spy).toHaveBeenCalledTimes(1)
       })
@@ -145,7 +146,7 @@ describe('Metric file upload controller tests', () => {
           isOffsiteDataPresent: false,
           areOffsiteTotalsCorrect: false
         }
-        const response = await uploadFile(config)
+        const response = await expectFileUpload(config)
         expect(response.result).not.toContain('The selected file does not have enough data')
       })
     })
@@ -163,7 +164,7 @@ describe('Metric file upload controller tests', () => {
           areOffsiteTotalsCorrect: true,
           isDraftVersion: true
         }
-        const response = await uploadFile(config)
+        const response = await expectFileUpload(config)
         expect(response.result).toContain('The selected file must not be a draft version')
         expect(spy).toHaveBeenCalledTimes(1)
       })
@@ -175,14 +176,14 @@ describe('Metric file upload controller tests', () => {
         config.filePath = `${mockDataPath}/metric-file.xlsx`
         config.generateHandleEventsError = true
         config.hasError = true
-        const response = await uploadFile(config)
+        const response = await expectFileUpload(config)
         expect(response.payload).toContain(creditsPurchaseConstants.uploadErrors.uploadFailure)
       })
     })
 
     it('should handle failAction of upload route', async () => {
       const expectedStatuCode = 415
-      const res = await submitPostRequest({ url, payload: { parse: true } }, expectedStatuCode)
+      const res = await expectPostRequest({ url, payload: { parse: true } }, expectedStatuCode)
       expect(res.statusCode).toEqual(expectedStatuCode)
     })
   })

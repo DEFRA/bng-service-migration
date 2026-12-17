@@ -1,4 +1,9 @@
-import { submitGetRequest, submitPostRequest } from '../helpers/server.js'
+/*
+ * CDP Migration
+ * Changes: renamed test helpers to start with expect
+ */
+
+import { expectGetRequest, expectPostRequest } from '../helpers/server.js'
 import constants from '../../../utils/constants'
 
 const url = constants.routes.LEGAL_AGREEMENT_TYPE
@@ -9,7 +14,7 @@ describe(url, () => {
 
   describe('GET', () => {
     it(`should render the ${url.substring(1)} view without any selection`, async () => {
-      await submitGetRequest({ url })
+      await expectGetRequest({ url })
     })
 
     it(`should render the ${url.substring(1)} view with conservation selected`, async () => {
@@ -119,13 +124,13 @@ describe(url, () => {
     })
     it('should allow the choice of conservation covenant legal agreement', async () => {
       postOptions.payload.legalAgreementType = '759150001'
-      const response = await submitPostRequest(postOptions, 302, sessionData)
+      const response = await expectPostRequest(postOptions, 302, sessionData)
       expect(response.request.response.headers.location).toBe(constants.routes.NEED_ADD_ALL_LEGAL_FILES)
     })
 
     it('should allow the choice of Planning obligation (section 106 agreement) legal agreement', async () => {
       postOptions.payload.legalAgreementType = '759150000'
-      const response = await submitPostRequest(postOptions, 302, sessionData)
+      const response = await expectPostRequest(postOptions, 302, sessionData)
       expect(response.request.response.headers.location).toBe(constants.routes.NEED_ADD_ALL_LEGAL_FILES)
     })
 
@@ -148,7 +153,7 @@ describe(url, () => {
       await legalAgreementDetails.default[1].handler(request, h)
 
       postOptions.payload.legalAgreementType = '759150001'
-      await submitPostRequest(postOptions, 302, sessionData)
+      await expectPostRequest(postOptions, 302, sessionData)
       expect(viewResult).toBe(constants.routes.NEED_ADD_ALL_LEGAL_FILES)
     })
 
@@ -175,18 +180,18 @@ describe(url, () => {
       await legalAgreementDetails.default[1].handler(request, h)
 
       postOptions.payload.legalAgreementType = '759150000'
-      await submitPostRequest(postOptions, 302, sessionData)
+      await expectPostRequest(postOptions, 302, sessionData)
       expect(viewResult).toBe(constants.routes.CHECK_LEGAL_AGREEMENT_DETAILS)
     })
 
     it('should allow the choice of I do not have a legal agreement', async () => {
       postOptions.payload.legalAgreementType = '-1'
-      const response = await submitPostRequest(postOptions, 302, sessionData)
+      const response = await expectPostRequest(postOptions, 302, sessionData)
       expect(response.headers.location).toEqual(constants.routes.NEED_LEGAL_AGREEMENT)
     })
 
     it('should detect an invalid response from user', async () => {
-      await submitPostRequest(postOptions, 200, sessionData)
+      await expectPostRequest(postOptions, 200, sessionData)
     })
   })
 })

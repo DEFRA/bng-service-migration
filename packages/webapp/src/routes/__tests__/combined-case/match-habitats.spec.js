@@ -1,9 +1,10 @@
 /*
  * CDP Migration
- * Changes: getSheetName checks are a test instead of a describe
+ * Changes: getSheetName checks are a test instead of a describe; renamed test
+ *   helpers to start with expect
  */
 
-import { submitGetRequest, submitPostRequest } from '../helpers/server.js'
+import { expectGetRequest, expectPostRequest } from '../helpers/server.js'
 import { getSheetName, getNumberOfMatchesText } from '../../combined-case/match-habitats'
 import constants from '../../../utils/constants'
 import mockMetricData from '../../combined-case/mock-metric-data'
@@ -26,7 +27,7 @@ describe(url, () => {
         measurementUnits: 'hectares',
         processed: false
       }]
-      const response = await submitGetRequest({ url }, 200, sessionData)
+      const response = await expectGetRequest({ url }, 200, sessionData)
       expect(response.statusCode).toBe(200)
     })
 
@@ -45,7 +46,7 @@ describe(url, () => {
         processed: false,
         matchedHabitatId: '0'
       }]
-      const response = await submitGetRequest({ url }, 200, sessionData)
+      const response = await expectGetRequest({ url }, 200, sessionData)
       expect(response.statusCode).toBe(200)
       expect(response.payload).toContain('value="0" checked')
     })
@@ -65,7 +66,7 @@ describe(url, () => {
         processed: false
       }]
       sessionData[constants.redisKeys.COMBINED_CASE_MATCH_HABITAT_NOT_CHECKED] = true
-      const response = await submitGetRequest({ url }, 200, sessionData)
+      const response = await expectGetRequest({ url }, 200, sessionData)
       expect(response.statusCode).toBe(200)
       expect(response.payload).toContain('There is a problem')
       expect(response.payload).toContain('Select a habitat to match')
@@ -75,7 +76,7 @@ describe(url, () => {
       const sessionData = {}
       sessionData[constants.redisKeys.METRIC_DATA] = mockMetricData
       sessionData[constants.redisKeys.DEVELOPER_METRIC_DATA] = mockMetricData
-      const response = await submitGetRequest({ url }, 200, sessionData)
+      const response = await expectGetRequest({ url }, 200, sessionData)
       expect(response.statusCode).toBe(200)
     })
 
@@ -99,7 +100,7 @@ describe(url, () => {
         return { ...h, ...{ processed: true } }
       })
 
-      const response = await submitGetRequest({ url }, 200, sessionData)
+      const response = await expectGetRequest({ url }, 200, sessionData)
       expect(response.statusCode).toBe(200)
       expect(response.payload).toContain('There are no matching habitat items.')
     })
@@ -143,7 +144,7 @@ describe(url, () => {
         }
       ]
 
-      const response = await submitPostRequest({ url, method: 'post', payload: { currentPage, matchHabitats } }, 302, sessionData)
+      const response = await expectPostRequest({ url, method: 'post', payload: { currentPage, matchHabitats } }, 302, sessionData)
       expect(response.statusCode).toBe(302)
       expect(response.headers.location).toBe(`${url}?page=${currentPage}`)
     })
@@ -165,7 +166,7 @@ describe(url, () => {
         }
       ]
 
-      const response = await submitPostRequest({ url, method: 'post', payload: { currentPage, matchHabitats } }, 302, sessionData)
+      const response = await expectPostRequest({ url, method: 'post', payload: { currentPage, matchHabitats } }, 302, sessionData)
       expect(response.statusCode).toBe(302)
       expect(response.headers.location).toBe(`${url}?page=${currentPage + 1}`)
     })
@@ -187,7 +188,7 @@ describe(url, () => {
         }
       ]
 
-      const response = await submitPostRequest({ url, method: 'post', payload: { currentPage, matchHabitats } }, 302, sessionData)
+      const response = await expectPostRequest({ url, method: 'post', payload: { currentPage, matchHabitats } }, 302, sessionData)
       expect(response.statusCode).toBe(302)
       expect(response.headers.location).toBe(constants.routes.COMBINED_CASE_MATCH_ALLOCATION_SUMMARY)
     })

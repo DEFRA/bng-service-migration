@@ -1,4 +1,9 @@
-import { submitGetRequest, submitPostRequest } from '../helpers/server.js'
+/*
+ * CDP Migration
+ * Changes: renamed test helpers to start with expect
+ */
+
+import { expectGetRequest, expectPostRequest } from '../helpers/server.js'
 import constants from '../../../utils/constants.js'
 const url = constants.routes.DEVELOPER_CLIENT_INDIVIDUAL_ORGANISATION
 
@@ -26,19 +31,19 @@ describe(url, () => {
 
   describe('GET', () => {
     it(`should render the ${url.substring(1)} view with no prior checked`, async () => {
-      const response = await submitGetRequest({ url }, 200, {})
+      const response = await expectGetRequest({ url }, 200, {})
       expect(response.payload).toContain('<input class="govuk-radios__input" id="an-individual" name="individualOrOrganisation" type="radio" value="individual"')
       expect(response.payload).toContain('<input class="govuk-radios__input" id="an-organisation" name="individualOrOrganisation" type="radio" value="organisation">')
     })
     it(`should render the ${url.substring(1)} view with individual checked`, async () => {
-      const response = await submitGetRequest({ url }, 200, {
+      const response = await expectGetRequest({ url }, 200, {
         'developer/client-individual-organisation': 'individual'
       })
       expect(response.payload).toContain('<input class="govuk-radios__input" id="an-individual" name="individualOrOrganisation" type="radio" value="individual" checked>')
       expect(response.payload).toContain('<input class="govuk-radios__input" id="an-organisation" name="individualOrOrganisation" type="radio" value="organisation">')
     })
     it(`should render the ${url.substring(1)} view with organisation checked`, async () => {
-      const response = await submitGetRequest({ url }, 200, {
+      const response = await expectGetRequest({ url }, 200, {
         'developer/client-individual-organisation': 'organisation'
       })
       expect(response.payload).toContain('<input class="govuk-radios__input" id="an-individual" name="individualOrOrganisation" type="radio" value="individual"')
@@ -90,7 +95,7 @@ describe(url, () => {
       const sessionData = {}
       sessionData[constants.redisKeys.DEVELOPER_CLIENT_INDIVIDUAL_ORGANISATION] = constants.individualOrOrganisationTypes.ORGANISATION
       sessionData[constants.redisKeys.REFERER] = 'http://localhost:30000/mock-referer-url'
-      const res = await submitPostRequest(postOptions, 302, sessionData)
+      const res = await expectPostRequest(postOptions, 302, sessionData)
       expect(res.headers.location).toEqual(constants.routes.DEVELOPER_CLIENTS_NAME)
     })
   })

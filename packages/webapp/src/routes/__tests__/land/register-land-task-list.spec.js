@@ -1,9 +1,10 @@
 /*
  * CDP Migration
- * Changes: tests are async and use isolateModulesAsync instead of done
+ * Changes: tests are async and use isolateModulesAsync instead of done; renamed
+ *   test helpers to start with expect
  */
 
-import { submitGetRequest } from '../helpers/server.js'
+import { expectGetRequest } from '../helpers/server.js'
 import constants from '../../../utils/constants'
 import Session from '../../../__mocks__/session.js'
 
@@ -20,7 +21,7 @@ describe(url, () => {
       }
     })
     it(`should render the ${url.substring(1)} view`, async () => {
-      await submitGetRequest({ url })
+      await expectGetRequest({ url })
     })
 
     it('should render view with no completed task', async () => {
@@ -40,7 +41,7 @@ describe(url, () => {
         const registerTaskList = require('../../../routes/land/register-land-task-list')
         await registerTaskList.default[0].handler(request, h)
 
-        const response = await submitGetRequest(getOptions)
+        const response = await expectGetRequest(getOptions)
         expect(response.statusCode).toBe(200)
         expect(viewResult).toEqual('land/register-land-task-list')
         expect(contextResult.tasks.taskList.length).toEqual(4)
@@ -159,7 +160,7 @@ describe(url, () => {
         const registerTaskList = require('../../../routes/land/register-land-task-list')
         await registerTaskList.default[0].handler(request, h)
 
-        const response = await submitGetRequest(getOptions)
+        const response = await expectGetRequest(getOptions)
         expect(response.statusCode).toBe(200)
         expect(viewResult).toEqual('land/register-land-task-list')
         expect(contextResult.tasks.taskList.length).toEqual(4)

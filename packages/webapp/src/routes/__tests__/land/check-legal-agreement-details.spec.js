@@ -1,10 +1,11 @@
 /*
  * CDP Migration
- * Changes: tests are async and use isolateModulesAsync instead of done
+ * Changes: tests are async and use isolateModulesAsync instead of done; renamed
+ *   test helpers to start with expect
  */
 
 import constants from '../../../utils/constants.js'
-import { submitGetRequest } from '../helpers/server.js'
+import { expectGetRequest } from '../helpers/server.js'
 import applicationSession from '../../../__mocks__/application-session.js'
 const url = constants.routes.CHECK_LEGAL_AGREEMENT_DETAILS
 describe('Legal Agreement controller tests', () => {
@@ -12,7 +13,7 @@ describe('Legal Agreement controller tests', () => {
 
   describe('GET', () => {
     it(`should render the ${url.substring(1)} view`, async () => {
-      await submitGetRequest({ url })
+      await expectGetRequest({ url })
     })
 
     it(`should render the ${url.substring(1)} view`, async () => {

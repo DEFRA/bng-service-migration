@@ -1,4 +1,9 @@
-import { submitGetRequest, submitPostRequest } from '../helpers/server.js'
+/*
+ * CDP Migration
+ * Changes: renamed test helpers to start with expect
+ */
+
+import { expectGetRequest, expectPostRequest } from '../helpers/server.js'
 import constants from '../../../utils/constants.js'
 import application from '../../../__mock-data__/test-application.js'
 
@@ -11,7 +16,7 @@ const postOptions = {
 describe(url, () => {
   describe('GET', () => {
     it(`should render the ${url.substring(1)} view`, async () => {
-      await submitGetRequest({ url })
+      await expectGetRequest({ url })
     })
   })
   describe('POST', () => {
@@ -28,7 +33,7 @@ describe(url, () => {
       sessionData[constants.redisKeys.APPLICATION_TYPE] = constants.applicationTypes.REGISTRATION
       sessionData[constants.redisKeys.IS_AGENT] = 'yes'
       sessionData[constants.redisKeys.CLIENT_INDIVIDUAL_ORGANISATION_KEY] = constants.individualOrOrganisationTypes.INDIVIDUAL
-      const response = await submitPostRequest(postOptions, 302, sessionData)
+      const response = await expectPostRequest(postOptions, 302, sessionData)
       expect(response.request.response.headers.location).toBe(constants.routes.CLIENTS_EMAIL_ADDRESS)
     })
     it('should process valid address and redirect to upload written authorisation if agent and organisation', async () => {
@@ -43,7 +48,7 @@ describe(url, () => {
       sessionData[constants.redisKeys.APPLICATION_TYPE] = constants.applicationTypes.REGISTRATION
       sessionData[constants.redisKeys.IS_AGENT] = 'yes'
       sessionData[constants.redisKeys.CLIENT_INDIVIDUAL_ORGANISATION_KEY] = constants.individualOrOrganisationTypes.ORGANISATION
-      const response = await submitPostRequest(postOptions, 302, sessionData)
+      const response = await expectPostRequest(postOptions, 302, sessionData)
       expect(response.request.response.headers.location).toBe(constants.routes.UPLOAD_WRITTEN_AUTHORISATION)
     })
     it('should process valid address and redirect to check-applicant-information if not agent', async () => {
@@ -57,7 +62,7 @@ describe(url, () => {
       const sessionData = JSON.parse(application.dataString)
       sessionData[constants.redisKeys.APPLICATION_TYPE] = constants.applicationTypes.REGISTRATION
       sessionData[constants.redisKeys.IS_AGENT] = 'no'
-      const response = await submitPostRequest(postOptions, 302, sessionData)
+      const response = await expectPostRequest(postOptions, 302, sessionData)
       expect(response.request.response.headers.location).toBe(constants.routes.CHECK_APPLICANT_INFORMATION)
     })
     // Sad paths
@@ -69,7 +74,7 @@ describe(url, () => {
         county: 'county',
         postcode: 'WA4 1HT'
       }
-      const response = await submitPostRequest(postOptions, 200)
+      const response = await expectPostRequest(postOptions, 200)
       expect(response.payload).toContain('Enter address line 1')
     })
     it('should error if town is empty', async () => {
@@ -80,7 +85,7 @@ describe(url, () => {
         county: 'county',
         postcode: 'WA4 1HT'
       }
-      const response = await submitPostRequest(postOptions, 200)
+      const response = await expectPostRequest(postOptions, 200)
       expect(response.payload).toContain('Enter town or city')
     })
     it('should error if postcode is empty', async () => {
@@ -91,7 +96,7 @@ describe(url, () => {
         county: 'county',
         postcode: ''
       }
-      const response = await submitPostRequest(postOptions, 200)
+      const response = await expectPostRequest(postOptions, 200)
       expect(response.payload).toContain('Enter postcode')
     })
     it('should error if postcode is invalid', async () => {
@@ -102,7 +107,7 @@ describe(url, () => {
         county: 'county',
         postcode: 'xxxxxxxxxx'
       }
-      const response = await submitPostRequest(postOptions, 200)
+      const response = await expectPostRequest(postOptions, 200)
       expect(response.payload).toContain('Enter a full UK postcode')
     })
   })

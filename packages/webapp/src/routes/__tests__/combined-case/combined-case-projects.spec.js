@@ -1,9 +1,10 @@
 /*
  * CDP Migration
- * Changes: tests are async and use isolateModulesAsync instead of done
+ * Changes: tests are async and use isolateModulesAsync instead of done; renamed
+ *   test helpers to start with expect
  */
 
-import { submitGetRequest } from '../helpers/server.js'
+import { expectGetRequest } from '../helpers/server.js'
 import constants from '../../../utils/constants.js'
 const url = constants.routes.COMBINED_CASE_PROJECTS
 
@@ -27,7 +28,7 @@ describe(url, () => {
             applicationStatus: 'SUBMITTED'
           }]
         })
-        await submitGetRequest({ url }, 200, null, { expectedNumberOfPostJsonCalls: 1 })
+        await expectGetRequest({ url }, 200, null, { expectedNumberOfPostJsonCalls: 1 })
       })
     })
   })

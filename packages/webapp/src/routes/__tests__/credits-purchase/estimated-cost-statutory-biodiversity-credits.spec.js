@@ -1,4 +1,9 @@
-import { submitGetRequest, submitPostRequest } from '../helpers/server.js'
+/*
+ * CDP Migration
+ * Changes: renamed test helpers to start with expect
+ */
+
+import { expectGetRequest, expectPostRequest } from '../helpers/server.js'
 import creditsPurchaseConstants from '../../../utils/credits-purchase-constants.js'
 
 const url = creditsPurchaseConstants.routes.CREDITS_PURCHASE_CREDITS_COST
@@ -20,13 +25,13 @@ describe(url, () => {
     it(`should render the ${url.substring(1)} view with correct values and formatting`, async () => {
       const sessionData = {}
       sessionData[creditsPurchaseConstants.redisKeys.CREDITS_PURCHASE_COST_CALCULATION] = mockCostCalculation
-      const res = await submitGetRequest({ url }, 200, sessionData)
+      const res = await expectGetRequest({ url }, 200, sessionData)
       expect(res.payload).toContain('£356,600')
       expect(res.payload).toContain('£96,600')
     })
 
     it('should redirect to the credits selection page if costs haven\'t been calculated', async () => {
-      const res = await submitGetRequest({ url }, 302)
+      const res = await expectGetRequest({ url }, 302)
       expect(res.headers.location).toEqual(creditsPurchaseConstants.routes.CREDITS_PURCHASE_CREDITS_SELECTION)
     })
   })
@@ -41,7 +46,7 @@ describe(url, () => {
     })
 
     it('Should continue journey when continue clicked', async () => {
-      const res = await submitPostRequest(postOptions)
+      const res = await expectPostRequest(postOptions)
       expect(res.headers.location).toEqual(creditsPurchaseConstants.routes.CREDITS_PURCHASE_TASK_LIST)
     })
   })

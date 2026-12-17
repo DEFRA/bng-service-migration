@@ -1,4 +1,9 @@
-import { submitGetRequest, submitPostRequest } from '../helpers/server.js'
+/*
+ * CDP Migration
+ * Changes: renamed test helpers to start with expect
+ */
+
+import { expectGetRequest, expectPostRequest } from '../helpers/server.js'
 import constants from '../../../utils/constants.js'
 
 const crypto = require('crypto')
@@ -7,7 +12,7 @@ const url = constants.routes.DEVELOPER_CLIENTS_ORGANISATION_NAME
 describe(url, () => {
   describe('GET', () => {
     it(`should render the ${url.substring(1)} view`, async () => {
-      await submitGetRequest({ url })
+      await expectGetRequest({ url })
     })
   })
 
@@ -24,7 +29,7 @@ describe(url, () => {
       const sessionData = {}
       sessionData[constants.redisKeys.DEVELOPER_LANDOWNER_OR_LEASEHOLDER] = constants.DEVELOPER_IS_LANDOWNER_OR_LEASEHOLDER.YES
       postOptions.payload.organisationName = 'ABC Organisation'
-      const res = await submitPostRequest(postOptions, 302, sessionData)
+      const res = await expectPostRequest(postOptions, 302, sessionData)
       expect(res.headers.location).toEqual(constants.routes.DEVELOPER_UPLOAD_WRITTEN_AUTHORISATION)
     })
 
@@ -32,12 +37,12 @@ describe(url, () => {
       const sessionData = {}
       sessionData[constants.redisKeys.DEVELOPER_LANDOWNER_OR_LEASEHOLDER] = constants.DEVELOPER_IS_LANDOWNER_OR_LEASEHOLDER.NO
       postOptions.payload.organisationName = 'ABC Organisation'
-      const res = await submitPostRequest(postOptions, 302, sessionData)
+      const res = await expectPostRequest(postOptions, 302, sessionData)
       expect(res.headers.location).toEqual(constants.routes.DEVELOPER_NEED_PROOF_OF_PERMISSION)
     })
 
     it('Should fail journey if no org name is provided', async () => {
-      const res = await submitPostRequest(postOptions, 200)
+      const res = await expectPostRequest(postOptions, 200)
       expect(res.payload).toContain('There is a problem')
       // had to use "&#39;"" as that's what the "'" is seen by in the html payload
       expect(res.payload).toContain('Enter your client&#39;s organisation name')
@@ -47,7 +52,7 @@ describe(url, () => {
       const result = crypto.randomBytes(51).toString('hex')
       postOptions.payload.organisationName = result
 
-      const res = await submitPostRequest(postOptions, 200)
+      const res = await expectPostRequest(postOptions, 200)
       expect(res.payload).toContain('There is a problem')
       expect(res.payload).toContain('Organisation name must be 50 characters or fewer')
     })

@@ -1,9 +1,10 @@
 /*
  * CDP Migration
- * Changes: tests are async and use isolateModulesAsync instead of done
+ * Changes: tests are async and use isolateModulesAsync instead of done; renamed
+ *   test helpers to start with expect
  */
 
-import { submitGetRequest } from '../helpers/server.js'
+import { expectGetRequest } from '../helpers/server.js'
 import { getFormattedDateTime } from '../../../utils/helpers.js'
 import creditsPurchaseConstants from '../../../utils/credits-purchase-constants.js'
 
@@ -28,7 +29,7 @@ describe(url, () => {
             projectName: mockProjectName
           }]
         })
-        const res = await submitGetRequest({ url }, 200, null, { expectedNumberOfPostJsonCalls: 1 })
+        const res = await expectGetRequest({ url }, 200, null, { expectedNumberOfPostJsonCalls: 1 })
         expect(res.payload).toContain(mockReference)
         expect(res.payload).toContain(mockProjectName)
         expect(res.payload).toContain(mockStatus)

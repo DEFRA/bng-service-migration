@@ -1,10 +1,11 @@
 /*
  * CDP Migration
- * Changes: removed a space from the end of a test name
+ * Changes: removed a space from the end of a test name; renamed test helpers to
+ *   start with expect
  */
 
 import constants from '../../../utils/constants.js'
-import { submitGetRequest, submitPostRequest } from '../helpers/server.js'
+import { expectGetRequest, expectPostRequest } from '../helpers/server.js'
 import * as azureStorage from '../../../utils/azure-storage.js'
 import { SessionMap } from '../../../utils/sessionMap.js'
 const url = constants.routes.CHECK_LEGAL_AGREEMENT
@@ -50,16 +51,16 @@ describe(url, () => {
   })
   describe('GET', () => {
     it(`should render the ${url.substring(1)} view`, async () => {
-      await submitGetRequest({ url })
+      await expectGetRequest({ url })
     })
     it('should return an error for empty id in query string', async () => {
       const queryUrl = url + '?id='
-      const response = await submitGetRequest({ url: queryUrl }, 400)
+      const response = await expectGetRequest({ url: queryUrl }, 400)
       expect(response.statusCode).toBe(400)
     })
     it('should return an error for invalid id in query string', async () => {
       const queryUrl = url + '?id=$'
-      const response = await submitGetRequest({ url: queryUrl }, 400)
+      const response = await expectGetRequest({ url: queryUrl }, 400)
       expect(response.statusCode).toBe(400)
     })
     it('should show correct legal Agreement file to be check', async () => {
@@ -98,12 +99,12 @@ describe(url, () => {
     })
     it('should return an error for empty id in query string', async () => {
       const queryUrl = url + '?id='
-      const response = await submitPostRequest({ url: queryUrl }, 400)
+      const response = await expectPostRequest({ url: queryUrl }, 400)
       expect(response.statusCode).toBe(400)
     })
     it('should return an error for invalid id in query string', async () => {
       const queryUrl = url + '?id=$'
-      const response = await submitPostRequest({ url: queryUrl }, 400)
+      const response = await expectPostRequest({ url: queryUrl }, 400)
       expect(response.statusCode).toBe(400)
     })
     it('should allow confirmation that the correct legal agreement file has been uploaded', async () => {
@@ -123,7 +124,7 @@ describe(url, () => {
         url,
         payload: {}
       }
-      const response = await submitPostRequest(postOptions, 200)
+      const response = await expectPostRequest(postOptions, 200)
       expect(response.payload).toContain('There is a problem')
       expect(response.payload).toContain('Select yes if this is the correct file')
     })

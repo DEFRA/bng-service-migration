@@ -1,13 +1,14 @@
 /*
  * CDP Migration
  * Changes: tests are async and use isolateModulesAsync instead of done; removed
- *   a space from the end of a test name
+ *   a space from the end of a test name; renamed test helpers to start with
+ *   expect
  */
 
 import Session from '../../../__mocks__/session.js'
 import constants from '../../../utils/constants.js'
 import checkOwnershipProofFile from '../../../routes/land/check-ownership-proof-file'
-import { submitGetRequest, submitPostRequest } from '../helpers/server.js'
+import { expectGetRequest, expectPostRequest } from '../helpers/server.js'
 import * as azureStorage from '../../../utils/azure-storage.js'
 const url = constants.routes.CHECK_PROOF_OF_OWNERSHIP
 jest.mock('../../../utils/azure-storage.js')
@@ -44,11 +45,11 @@ describe(url, () => {
     })
 
     it(`should render the ${url.substring(1)} view`, async () => {
-      await submitGetRequest({ url }, 302)
+      await expectGetRequest({ url }, 302)
     })
 
     it(`should render the ${url.substring(1)} view`, async () => {
-      await submitGetRequest({
+      await expectGetRequest({
         url,
         headers: {
           referer: constants.routes.CHECK_AND_SUBMIT
@@ -136,19 +137,19 @@ describe(url, () => {
     })
     it('should allow confirmation that the correct land ownership file has been uploaded', async () => {
       postOptions.payload.checkLandOwnership = 'yes'
-      await submitPostRequest(postOptions, 302, sessionData)
+      await expectPostRequest(postOptions, 302, sessionData)
     })
 
     it('should allow an alternative land ownership file to be uploaded', async () => {
       const spy = jest.spyOn(azureStorage, 'deleteBlobFromContainers')
       postOptions.payload.checkLandOwnership = 'no'
-      const response = await submitPostRequest(postOptions, 302, sessionData)
+      const response = await expectPostRequest(postOptions, 302, sessionData)
       expect(response.headers.location).toBe(constants.routes.UPLOAD_LAND_OWNERSHIP)
       expect(spy).toHaveBeenCalledTimes(1)
     })
 
     it('should detect an invalid response from user', async () => {
-      await submitPostRequest(postOptions, 200, sessionData)
+      await expectPostRequest(postOptions, 200, sessionData)
     })
     it('If landowner then should redirect to registered_landowner', async () => {
       await jest.isolateModulesAsync(async () => {

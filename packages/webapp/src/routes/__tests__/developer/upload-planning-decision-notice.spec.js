@@ -1,9 +1,10 @@
 /*
  * CDP Migration
- * Changes: tests are async and use isolateModulesAsync instead of done
+ * Changes: tests are async and use isolateModulesAsync instead of done; renamed
+ *   test helpers to start with expect
  */
 
-import { submitGetRequest, uploadFile } from '../helpers/server.js'
+import { expectGetRequest, expectFileUpload } from '../helpers/server.js'
 import { recreateContainers } from '@defra/bng-azure-storage-test-utils'
 import constants from '../../../utils/constants.js'
 const FORM_ELEMENT_NAME = 'planningDecisionNotice'
@@ -14,7 +15,7 @@ const mockDataPath = 'packages/webapp/src/__mock-data__/uploads/planning-decisio
 describe('Uplocad Planning Decision Notice tests', () => {
   describe('GET', () => {
     it(`should render the ${url.substring(1)} view `, async () => {
-      await submitGetRequest({ url }, 200)
+      await expectGetRequest({ url }, 200)
     })
   })
 
@@ -41,7 +42,7 @@ describe('Uplocad Planning Decision Notice tests', () => {
         uploadConfig.sessionData = {
           [constants.redisKeys.APPLICATION_TYPE]: constants.applicationTypes.ALLOCATION
         }
-        await uploadFile(uploadConfig)
+        await expectFileUpload(uploadConfig)
       })
     })
 
@@ -52,7 +53,7 @@ describe('Uplocad Planning Decision Notice tests', () => {
         uploadConfig.sessionData = {
           [constants.redisKeys.APPLICATION_TYPE]: constants.applicationTypes.ALLOCATION
         }
-        await uploadFile(uploadConfig)
+        await expectFileUpload(uploadConfig)
       })
     })
 
@@ -64,7 +65,7 @@ describe('Uplocad Planning Decision Notice tests', () => {
         uploadConfig.sessionData = {
           [constants.redisKeys.APPLICATION_TYPE]: constants.applicationTypes.ALLOCATION
         }
-        await uploadFile(uploadConfig)
+        await expectFileUpload(uploadConfig)
       })
     })
 
@@ -77,7 +78,7 @@ describe('Uplocad Planning Decision Notice tests', () => {
         uploadConfig.sessionData = {
           [constants.redisKeys.APPLICATION_TYPE]: constants.applicationTypes.ALLOCATION
         }
-        const res = await uploadFile(uploadConfig)
+        const res = await expectFileUpload(uploadConfig)
         expect(res.payload).toContain('There is a problem')
         expect(res.payload).toContain(`The selected file must not be larger than ${process.env.MAX_GEOSPATIAL_LAND_BOUNDARY_UPLOAD_MB}MB`)
       })
@@ -91,7 +92,7 @@ describe('Uplocad Planning Decision Notice tests', () => {
         uploadConfig.sessionData = {
           [constants.redisKeys.APPLICATION_TYPE]: constants.applicationTypes.ALLOCATION
         }
-        await uploadFile(uploadConfig)
+        await expectFileUpload(uploadConfig)
       })
     })
 
@@ -103,7 +104,7 @@ describe('Uplocad Planning Decision Notice tests', () => {
         uploadConfig.sessionData = {
           [constants.redisKeys.APPLICATION_TYPE]: constants.applicationTypes.ALLOCATION
         }
-        await uploadFile(uploadConfig)
+        await expectFileUpload(uploadConfig)
       })
     })
 
@@ -114,7 +115,7 @@ describe('Uplocad Planning Decision Notice tests', () => {
         uploadConfig.sessionData = {
           [constants.redisKeys.APPLICATION_TYPE]: constants.applicationTypes.ALLOCATION
         }
-        await uploadFile(uploadConfig, 200)
+        await expectFileUpload(uploadConfig, 200)
       })
     })
 
@@ -125,7 +126,7 @@ describe('Uplocad Planning Decision Notice tests', () => {
         uploadConfig.sessionData = {
           [constants.redisKeys.APPLICATION_TYPE]: constants.applicationTypes.ALLOCATION
         }
-        await uploadFile(uploadConfig)
+        await expectFileUpload(uploadConfig)
       })
     })
   })
