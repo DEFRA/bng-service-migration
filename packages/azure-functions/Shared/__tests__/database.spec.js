@@ -18,8 +18,11 @@ describe('The database the functions use', () => {
   }, 30000)
 
   afterAll(async () => {
-    await db.end()
-    await migrator.down({ to: 0 })
+    try {
+      await db?.end()
+    } finally {
+      await migrator.down({ to: 0 })
+    }
   }, 30000)
 
   it.each([
