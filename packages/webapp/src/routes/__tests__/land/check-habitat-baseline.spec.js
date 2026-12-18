@@ -5,7 +5,7 @@
 
 import constants from '../../../utils/constants.js'
 import checkHabitatBaseline from '../../land/check-habitat-baseline.js'
-import applicationSession from '../../../__mocks__/application-session.js'
+import applicationSession from '../../../__mock-data__/application-session.js'
 import { expectGetRequest, expectPostRequest } from '../helpers/server.js'
 const url = constants.routes.CHECK_HABITAT_BASELINE
 

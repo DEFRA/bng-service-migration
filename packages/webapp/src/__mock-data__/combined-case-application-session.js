@@ -1,4 +1,9 @@
-import Session from './session.js'
+/*
+ * CDP Migration
+ * Changes: moved from src/__mocks__
+ */
+
+import Session from '../__test-helpers__/session.js'
 import combinedCaseApplicationMock from './combined-case-application-data.js'
 
 const combinedCaseApplicationSession = () => {

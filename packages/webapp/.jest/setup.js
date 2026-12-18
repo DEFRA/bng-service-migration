@@ -3,7 +3,7 @@
  * Changes: removed an unused variable
  */
 import { createServer, init } from '../src/server.js'
-import serverOptions from '../src/__mocks__/server-options.js'
+import serverOptions from '../src/__test-helpers__/server-options.js'
 // Mock out msal authentication client
 jest.mock('@azure/msal-node', () => {
   return {

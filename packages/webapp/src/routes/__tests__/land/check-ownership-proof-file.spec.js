@@ -5,7 +5,7 @@
  *   expect
  */
 
-import Session from '../../../__mocks__/session.js'
+import Session from '../../../__test-helpers__/session.js'
 import constants from '../../../utils/constants.js'
 import checkOwnershipProofFile from '../../../routes/land/check-ownership-proof-file'
 import { expectGetRequest, expectPostRequest } from '../helpers/server.js'

@@ -4,9 +4,9 @@
  *   test helpers to start with expect
  */
 
-import applicationSession from '../../../__mocks__/application-session.js'
+import applicationSession from '../../../__mock-data__/application-session.js'
 import constants from '../../../utils/constants.js'
-import applicant from '../../../__mocks__/applicant.js'
+import applicant from '../../../__mock-data__/applicant.js'
 import { expectPostRequest } from '../helpers/server.js'
 import application from '../../../__mock-data__/test-application.js'
 import * as taskListUtil from '../../../journey-validation/task-list-generator.js'

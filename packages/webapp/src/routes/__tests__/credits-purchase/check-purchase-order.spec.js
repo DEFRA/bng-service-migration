@@ -6,7 +6,7 @@
 
 import { expectGetRequest, expectPostRequest } from '../helpers/server.js'
 import credisPurchaseOrder from '../../credits-purchase/check-purchase-order.js'
-import Session from '../../../__mocks__/session.js'
+import Session from '../../../__test-helpers__/session.js'
 import creditsPurchaseConstants from '../../../utils/credits-purchase-constants.js'
 
 const url = creditsPurchaseConstants.routes.CREDITS_PURCHASE_CHECK_PURCHASE_ORDER

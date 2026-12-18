@@ -1,8 +1,8 @@
-import setCreditsApplicationSession from '../../__mocks__/credits-application-session'
+import setCreditsApplicationSession from '../../__mock-data__/credits-application-session'
 import creditsApplication from '../credits-application'
 import creditsPurchaseConstants from '../credits-purchase-constants.js'
 import constants from '../constants.js'
-import applicant from '../../__mocks__/applicant'
+import applicant from '../../__mock-data__/applicant'
 
 describe('credits-application', () => {
   it('Should process typical application based on test data including LPA code', () => {

@@ -1,5 +1,5 @@
 import constants from '../../utils/constants.js'
-import Session from '../../__mocks__/session.js'
+import Session from '../../__test-helpers__/session.js'
 import applicationSubmitted from '../application-submitted.js'
 const url = constants.routes.APPLICATION_SUBMITTED
 

@@ -5,7 +5,7 @@
  *   expect
  */
 
-import Session from '../../../__mocks__/session.js'
+import Session from '../../../__test-helpers__/session.js'
 import constants from '../../../utils/constants.js'
 import { expectGetRequest, expectPostRequest } from '../helpers/server.js'
 import checkLandBoundaryFile from '../../land/check-land-boundary-file.js'

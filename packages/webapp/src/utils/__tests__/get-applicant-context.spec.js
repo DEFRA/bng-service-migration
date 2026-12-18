@@ -5,7 +5,7 @@
 
 import constants from '../constants.js'
 import getApplicantContext from '../get-applicant-context.js'
-import Session from '../../__mocks__/session.js'
+import Session from '../../__test-helpers__/session.js'
 describe('get-applicant-context', () => {
   let account
   beforeEach(() => {

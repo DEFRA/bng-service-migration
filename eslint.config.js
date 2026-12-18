@@ -25,7 +25,11 @@ export default [
   }),
   {
     files: testFiles,
-    plugins: { jest, '@typescript-eslint': tseslint.plugin },
+    ...jest.configs['flat/recommended']
+  },
+  {
+    files: testFiles,
+    plugins: { '@typescript-eslint': tseslint.plugin },
     languageOptions: {
       parser: tseslint.parser,
       parserOptions: {
@@ -37,14 +41,11 @@ export default [
       '@typescript-eslint/no-misused-promises': 'error',
       '@typescript-eslint/no-floating-promises': 'error',
       '@typescript-eslint/await-thenable': 'error',
-      'jest/valid-expect': 'error',
-      'jest/no-focused-tests': 'error',
+      // Not in Jest's recommended rules
       'jest/no-test-return-statement': 'error',
-      'jest/no-standalone-expect': 'error',
-      'jest/no-identical-title': 'error',
-      'jest/no-conditional-expect': 'error',
+      // Only warnings in Jest's recommended rules, and lint doesn't fail on warnings
       'jest/no-disabled-tests': 'error',
-      'jest/no-done-callback': 'error',
+      'jest/no-commented-out-tests': 'error',
       // Most describe names are route constants, which the rule can't tell are strings
       'jest/valid-title': ['error', { ignoreTypeOfDescribeName: true }],
       // Test helpers that call expect themselves, which the rule can't see. Listed by

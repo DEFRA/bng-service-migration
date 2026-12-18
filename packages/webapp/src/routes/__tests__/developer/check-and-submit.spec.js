@@ -4,12 +4,12 @@
  */
 
 import { expectGetRequest } from '../helpers/server.js'
-import developerApplicationData from '../../../__mocks__/developer-application-data.js'
-import setDeveloperApplicationSession from '../../../__mocks__/developer-application-session.js'
-import applicant from '../../../__mocks__/applicant.js'
+import developerApplicationData from '../../../__mock-data__/developer-application-data.js'
+import setDeveloperApplicationSession from '../../../__mock-data__/developer-application-session.js'
+import applicant from '../../../__mock-data__/applicant.js'
 import constants from '../../../utils/constants.js'
 import * as taskListUtil from '../../../journey-validation/task-list-generator.js'
-import applicationSession from '../../../__mocks__/application-session.js'
+import applicationSession from '../../../__mock-data__/application-session.js'
 
 const checkAnswers = require('../../developer/check-and-submit.js').default
 const url = constants.routes.DEVELOPER_CHECK_AND_SUBMIT

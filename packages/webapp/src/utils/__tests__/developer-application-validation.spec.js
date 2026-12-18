@@ -1,7 +1,7 @@
 import developerApplicationValidation from '../developer-application-validation.js'
 import developerApplication from '../developer-application.js'
-import developerApplicationSession from '../../__mocks__/developer-application-session.js'
-import applicant from '../../__mocks__/applicant.js'
+import developerApplicationSession from '../../__mock-data__/developer-application-session.js'
+import applicant from '../../__mock-data__/applicant.js'
 
 describe('developer-application-validation', () => {
   describe('validate', () => {

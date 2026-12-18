@@ -6,7 +6,7 @@
 
 import { expectGetRequest, expectPostRequest } from '../helpers/server.js'
 import addGridReference from '../../land/add-grid-reference.js'
-import Session from '../../../__mocks__/session.js'
+import Session from '../../../__test-helpers__/session.js'
 import constants from '../../../utils/constants'
 const url = constants.routes.ADD_GRID_REFERENCE
 jest.mock('../../../utils/http.js')

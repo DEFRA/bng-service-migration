@@ -3,10 +3,10 @@
  * Changes: broad habitat test fails if there are no habitats to check
  */
 
-import applicationSession from '../../__mocks__/application-session.js'
+import applicationSession from '../../__mock-data__/application-session.js'
 import application from '../application.js'
 import constants from '../../utils/constants.js'
-import applicant from '../../__mocks__/applicant.js'
+import applicant from '../../__mock-data__/applicant.js'
 
 describe('application', () => {
   it('Should have the correct number of habitats', () => {
