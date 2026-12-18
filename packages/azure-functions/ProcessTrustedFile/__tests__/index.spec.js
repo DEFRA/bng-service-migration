@@ -45,12 +45,52 @@ describe('Trusted file processing', () => {
     const res = await postProcessTrustedFile({ ...request, uploadType })
 
     expect(res.status).toEqual(200)
-    expect(JSON.parse(res.body).metricData.validation).toEqual({
+    const { metricData } = JSON.parse(res.body)
+    expect(metricData.startPage).toMatchObject({
+      projectName: 'Gain Site 2 for Digital',
+      planningAuthority: 'Example',
+      cells: { version: 4.1 }
+    })
+    expect(metricData.validation).toEqual({
       isMetricWorkbook: true,
       isSupportedVersion: true,
       isOffsiteDataPresent: true,
       areOffsiteTotalsCorrect: true,
       isDraftVersion: false
+    })
+    expect(metricData.d1[0]).toMatchObject({
+      'Broad habitat': 'Cropland',
+      'Habitat type': 'Cereal crops',
+      'Area (hectares)': 1,
+      'Habitat reference Number': 'H1'
+    })
+    // The number of rows read from each sheet
+    expect({
+      d1: metricData.d1.length,
+      d2: metricData.d2.length,
+      d3: metricData.d3.length,
+      e1: metricData.e1.length,
+      e2: metricData.e2.length,
+      e3: metricData.e3.length,
+      f1: metricData.f1.length,
+      f2: metricData.f2.length,
+      f3: metricData.f3.length,
+      habitatOffSiteGainSiteSummary: metricData.habitatOffSiteGainSiteSummary.length,
+      hedgeOffSiteGainSiteSummary: metricData.hedgeOffSiteGainSiteSummary.length,
+      waterCourseOffSiteGainSiteSummary: metricData.waterCourseOffSiteGainSiteSummary.length
+    }).toEqual({
+      d1: 6,
+      d2: 4,
+      d3: 3,
+      e1: 2,
+      e2: 2,
+      e3: 2,
+      f1: 2,
+      f2: 1,
+      f3: 2,
+      habitatOffSiteGainSiteSummary: 4,
+      hedgeOffSiteGainSiteSummary: 2,
+      waterCourseOffSiteGainSiteSummary: 1
     })
     expect(blobStorageConnector.downloadStreamIfExists).toHaveBeenCalledWith(
       expect.anything(),
@@ -87,6 +127,9 @@ describe('Trusted file processing', () => {
       })
     })
 
+    // Storage is mocked here, so this checks the "no file" branch only. With
+    // real storage, the storage code fails first when it logs, and land gets
+    // "logger.warn is not a function" instead: see with-azurite.spec.js
     it('Should return a 200 with an error message for a missing file', async () => {
       blobStorageConnector.downloadStreamIfExists.mockResolvedValue(undefined)
 
