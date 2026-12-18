@@ -1,3 +1,8 @@
+/*
+ * CDP Migration
+ * Changes: getSheetName checks are a test instead of a describe
+ */
+
 import { submitGetRequest, submitPostRequest } from '../helpers/server.js'
 import { getSheetName, getNumberOfMatchesText } from '../../combined-case/match-habitats'
 import constants from '../../../utils/constants'
@@ -188,7 +193,7 @@ describe(url, () => {
     })
   })
 
-  describe('getSheetName function should return the correct sheet name for the given key', () => {
+  it('getSheetName function should return the correct sheet name for the given key', () => {
     expect(getSheetName('d2')).toBe('D-2 Off-Site Habitat Creation')
     expect(getSheetName('d3')).toBe('D-3 Off-Site Habitat Enhancement')
     expect(getSheetName('e2')).toBe('E-2 Off-Site Hedge Creation')

@@ -1,6 +1,8 @@
 /*
  * CDP Migration
- * Changes: tests are async and use isolateModulesAsync instead of done
+ * Changes: tests are async and use isolateModulesAsync instead of done; skipped
+ *   offsite totals test checks the file is accepted; removed a duplicate upload
+ *   failure test
  */
 
 import { submitGetRequest, submitPostRequest, uploadFile } from '../helpers/server.js'
@@ -140,17 +142,6 @@ describe('Metric file upload controller tests', () => {
       })
     })
 
-    it('should cause an internal server error response when upload processing fails', async () => {
-      await jest.isolateModulesAsync(async () => {
-        const config = getBaseConfig()
-        config.filePath = `${mockDataPath}/metric-file.xlsx`
-        config.generateHandleEventsError = true
-        config.hasError = true
-        config.sessionData[`${constants.redisKeys.APPLICATION_TYPE}`] = constants.applicationTypes.REGISTRATION
-        await uploadFile(config)
-      })
-    })
-
     it('should return error if valid spreadsheet is not a valid metric', async () => {
       await jest.isolateModulesAsync(async () => {
         jest.mock('../../../utils/azure-storage.js')
@@ -223,29 +214,29 @@ describe('Metric file upload controller tests', () => {
       })
     })
     // BNGP-4219 METRIC Validation: Suppress total area calculations
-    it.skip('should return validation error message if fails areOffsiteTotalsCorrect', async () => {
+    it('should accept a metric that fails areOffsiteTotalsCorrect', async () => {
       await jest.isolateModulesAsync(async () => {
         jest.mock('../../../utils/azure-storage.js')
         const spy = jest.spyOn(azureStorage, 'deleteBlobFromContainers')
         const config = getBaseConfig()
         config.filePath = `${mockDataPath}/metric-file.xlsx`
-        config.hasError = true
+        config.hasError = false
         config.postProcess.metricData.validation = {
           isSupportedVersion: true,
           isOffsiteDataPresent: true,
-          areOffsiteTotalsCorrect: false
+          areOffsiteTotalsCorrect: false,
+          isDraftVersion: false
         }
         config.sessionData[`${constants.redisKeys.APPLICATION_TYPE}`] = constants.applicationTypes.REGISTRATION
         const response = await uploadFile(config)
-        expect(response.result).toContain('The selected file has an error - the baseline total area does not match the created and enhanced total area for the off-site')
-        expect(spy).toHaveBeenCalledTimes(2)
+        expect(response.headers.location).toEqual(constants.routes.CHECK_UPLOAD_METRIC)
+        expect(spy).not.toHaveBeenCalled()
       })
     })
 
     it('should cause an internal server error response when upload processing fails', async () => {
       await jest.isolateModulesAsync(async () => {
         const config = getBaseConfig()
-        config.uploadType = null
         config.filePath = `${mockDataPath}/metric-file.xlsx`
         config.generateHandleEventsError = true
         config.hasError = true

@@ -39,7 +39,11 @@ export default [
       '@typescript-eslint/await-thenable': 'error',
       'jest/valid-expect': 'error',
       'jest/no-focused-tests': 'error',
-      'jest/no-test-return-statement': 'error'
+      'jest/no-test-return-statement': 'error',
+      'jest/no-standalone-expect': 'error',
+      'jest/no-identical-title': 'error',
+      'jest/no-conditional-expect': 'error',
+      'jest/no-disabled-tests': 'error'
     }
   }
 ]

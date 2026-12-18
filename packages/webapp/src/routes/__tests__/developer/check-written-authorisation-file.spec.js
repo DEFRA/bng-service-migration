@@ -1,3 +1,8 @@
+/*
+ * CDP Migration
+ * Changes: removed a duplicate test
+ */
+
 import constants from '../../../utils/constants.js'
 import { submitGetRequest, submitPostRequest } from '../helpers/server.js'
 import * as azureStorage from '../../../utils/azure-storage.js'
@@ -27,12 +32,6 @@ describe(url, () => {
         payload: {}
       }
     })
-    it('should allow confirmation that the correct written authorisation file has been uploaded', async () => {
-      postOptions.payload.checkWrittenAuthorisation = 'yes'
-      const response = await submitPostRequest(postOptions)
-      expect(response.headers.location).toBe(constants.routes.DEVELOPER_UPLOAD_CONSENT_TO_ALLOCATE_GAINS)
-    })
-
     it('should allow confirmation that the correct written authorisation file has been uploaded', async () => {
       postOptions.payload.checkWrittenAuthorisation = 'yes'
       const response = await submitPostRequest(postOptions)

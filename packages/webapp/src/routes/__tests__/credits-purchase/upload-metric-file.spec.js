@@ -1,6 +1,7 @@
 /*
  * CDP Migration
- * Changes: tests are async and use isolateModulesAsync instead of done
+ * Changes: tests are async and use isolateModulesAsync instead of done; removed
+ *   a duplicate upload failure test; removed an Object.assign that did nothing
  */
 
 import { submitGetRequest, submitPostRequest, uploadFile } from '../helpers/server.js'
@@ -115,18 +116,6 @@ describe('Metric file upload controller tests', () => {
       })
     })
 
-    it('should cause an internal server error response when upload processing fails', async () => {
-      await jest.isolateModulesAsync(async () => {
-        const config = getBaseConfig()
-        config.uploadType = null
-        config.filePath = `${mockDataPath}/metric-file.xlsx`
-        config.generateHandleEventsError = true
-        config.hasError = true
-        const response = await uploadFile(config)
-        expect(response.payload).toContain('The selected file could not be uploaded - try again')
-      })
-    })
-
     it('should return validation error message if not v4 metric', async () => {
       await jest.isolateModulesAsync(async () => {
         jest.mock('../../../utils/azure-storage.js')
@@ -182,7 +171,7 @@ describe('Metric file upload controller tests', () => {
 
     it('should cause an internal server error response when upload processing fails', async () => {
       await jest.isolateModulesAsync(async () => {
-        const config = Object.assign({ uploadType: null }, getBaseConfig())
+        const config = getBaseConfig()
         config.filePath = `${mockDataPath}/metric-file.xlsx`
         config.generateHandleEventsError = true
         config.hasError = true

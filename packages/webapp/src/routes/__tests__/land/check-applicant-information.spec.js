@@ -1,6 +1,7 @@
 /*
  * CDP Migration
- * Changes: tests are async and use isolateModulesAsync instead of done
+ * Changes: tests are async and use isolateModulesAsync instead of done; one GET
+ *   describe instead of six
  */
 
 import { submitGetRequest } from '../helpers/server.js'
@@ -50,9 +51,7 @@ describe(url, () => {
     it(`should render the ${url.substring(1)} view`, async () => {
       await submitGetRequest({ url })
     })
-  })
 
-  describe('GET', () => {
     it(`should render the ${url.substring(1)} view for non-agent individual landowner with UK address`, async () => {
       let viewResult, contextResult
       const getHandler = checkApplicantInfoDetails[0].handler
@@ -75,9 +74,7 @@ describe(url, () => {
       expect(contextResult.applicantIsIndividual).toBe(true)
       expect(contextResult.applicantAddress).toEqual('123 The Street<br>Townsville<br>AB12 3DE')
     })
-  })
 
-  describe('GET', () => {
     it(`should render the ${url.substring(1)} view for non-agent organisation landowner with international address`, async () => {
       let viewResult, contextResult
       const getHandler = checkApplicantInfoDetails[0].handler
@@ -100,9 +97,7 @@ describe(url, () => {
       expect(contextResult.applicantIsIndividual).toBe(false)
       expect(contextResult.applicantAddress).toEqual('123 Le Street<br>Paris<br>France')
     })
-  })
 
-  describe('GET', () => {
     it(`should render the ${url.substring(1)} view for agent representing individual landowner with non-UK address`, async () => {
       let viewResult, contextResult
       const getHandler = checkApplicantInfoDetails[0].handler
@@ -129,9 +124,7 @@ describe(url, () => {
       expect(contextResult.clientPhone).toEqual('07000000000')
       expect(contextResult.authorisationFile).toEqual('authfile.pdf')
     })
-  })
 
-  describe('GET', () => {
     it(`should render the ${url.substring(1)} view for agent representing organisation landowner with UK address`, async () => {
       let viewResult, contextResult
       const getHandler = checkApplicantInfoDetails[0].handler
@@ -156,8 +149,7 @@ describe(url, () => {
       expect(contextResult.clientName).toEqual('Land Company Ltd')
       expect(contextResult.authorisationFile).toEqual('authfile.pdf')
     })
-  })
-  describe('GET', () => {
+
     it('should redirect to REGISTER_LAND_TASK_LIST view if mandatory data missing', async () => {
       await jest.isolateModulesAsync(async () => {
         redisMap.set(constants.redisKeys.WRITTEN_AUTHORISATION_LOCATION, undefined)

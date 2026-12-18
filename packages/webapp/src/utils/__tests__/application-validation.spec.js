@@ -1,3 +1,8 @@
+/*
+ * CDP Migration
+ * Changes: renamed the organisation landowner test
+ */
+
 import applicationValidation from '../application-validation.js'
 import application from '../application.js'
 import constants from '../../utils/constants.js'
@@ -87,7 +92,7 @@ describe('application-validation', () => {
       expect(error).toBeUndefined()
       expect(value).not.toBeUndefined()
     })
-    it('Should pass validation with single individual landowner and no organisation', () => {
+    it('Should pass validation with single organisation landowner and no individual', () => {
       const session = applicationSession()
       session.set(constants.redisKeys.LEGAL_AGREEMENT_LANDOWNER_CONSERVATION_CONVENANTS, [{
         type: 'organisation',
