@@ -1,6 +1,7 @@
 /*
  * CDP Migration
- * Changes: tests are async and use isolateModulesAsync instead of done
+ * Changes: tests are async and use isolateModulesAsync instead of done; removed
+ *   a space from the end of a test name
  */
 
 import constants from '../../../utils/constants.js'
@@ -60,7 +61,7 @@ describe(url, () => {
       }
     })
 
-    it('should allow an alternative metric file to be uploaded ', async () => {
+    it('should allow an alternative metric file to be uploaded', async () => {
       await jest.isolateModulesAsync(async () => {
         let viewResult
         const checkMetricFile = require('../../combined-case/check-allocation-metric.js')

@@ -1,6 +1,7 @@
 /*
  * CDP Migration
- * Changes: removed awaits on getLogoutUrl, which isn't async
+ * Changes: removed awaits on getLogoutUrl, which isn't async; named the two
+ *   tests called Should
  */
 
 import auth from '../../utils/auth.js'
@@ -29,7 +30,7 @@ describe('auth util', () => {
     })
   })
   describe('logout', () => {
-    it('Should ', async () => {
+    it('Should return nothing', async () => {
       const response = await auth.logout({
         auth: {
           credentials: {
@@ -41,7 +42,7 @@ describe('auth util', () => {
     })
   })
   describe('getLogoutUrl', () => {
-    it('Should ', () => {
+    it('Should return the logout URL', () => {
       const response = auth.getLogoutUrl()
       expect(response.href).toEqual('http://instance/domain/policyId/oauth2/v2.0/logout?post_logout_redirect_uri=http%3A%2F%2Flocalhost%3A3000%2Fsigned-out')
     })

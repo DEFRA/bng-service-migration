@@ -1,3 +1,8 @@
+/*
+ * CDP Migration
+ * Changes: removed a space from the end of a test name
+ */
+
 import constants from '../../../utils/constants.js'
 import { submitGetRequest, submitPostRequest } from '../helpers/server.js'
 import * as azureStorage from '../../../utils/azure-storage.js'
@@ -28,7 +33,7 @@ describe(url, () => {
       await submitPostRequest(postOptions, 302, sessionData)
     })
 
-    it('should allow an alternative habitat plan file to be uploaded ', async () => {
+    it('should allow an alternative habitat plan file to be uploaded', async () => {
       const spy = jest.spyOn(azureStorage, 'deleteBlobFromContainers')
       postOptions.payload.checkHabitatPlan = 'no'
       const response = await submitPostRequest(postOptions, 302, sessionData)

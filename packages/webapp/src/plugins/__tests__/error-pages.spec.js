@@ -1,3 +1,8 @@
+/*
+ * CDP Migration
+ * Changes: removed a repeated 'it' from the start of a test name
+ */
+
 import plugin from '../error-pages.js'
 import { getServer } from '../../../.jest/setup.js'
 
@@ -16,7 +21,7 @@ describe('error-pages', () => {
     expect(response.result).toContain('Page not found')
   })
 
-  it('it handles internal error', async () => {
+  it('handles internal error', async () => {
     const response = await getServer().inject({
       method: 'GET',
       url: '/error'

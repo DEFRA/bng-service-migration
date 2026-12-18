@@ -1,3 +1,8 @@
+/*
+ * CDP Migration
+ * Changes: removed a repeated 'it' from the start of a test name
+ */
+
 import { promises as fs } from 'fs'
 import { submitGetRequest } from '../helpers/server.js'
 import constants from '../../../utils/constants.js'
@@ -39,7 +44,7 @@ describe(url, () => {
     downloadLegalAgreementFile = require('../../land/download-legal-agreement-file.js')
   })
   describe('GET', () => {
-    it('It should download the mocked document from blobStorageConnector', async () => {
+    it('should download the mocked document from blobStorageConnector', async () => {
       const request = {
         yar: redisMap,
         query: { id: '2' }

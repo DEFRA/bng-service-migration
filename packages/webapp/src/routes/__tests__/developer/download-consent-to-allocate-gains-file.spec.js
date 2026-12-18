@@ -1,3 +1,8 @@
+/*
+ * CDP Migration
+ * Changes: removed a repeated 'it' from the start of a test name
+ */
+
 import { submitGetRequest } from '../helpers/server.js'
 import { promises as fs } from 'fs'
 const url = '/developer/download-consent-to-allocate-gains-file'
@@ -7,7 +12,7 @@ jest.mock('path')
 
 describe(url, () => {
   describe('GET', () => {
-    it('It should download the mocked document from blobStorageConnector', async () => {
+    it('should download the mocked document from blobStorageConnector', async () => {
       const { blobStorageConnector } = require('@defra/bng-connectors-lib')
       // Mock the downloadToBufferIfExists function with file buffer
       blobStorageConnector.downloadToBufferIfExists.mockImplementation(async () => {

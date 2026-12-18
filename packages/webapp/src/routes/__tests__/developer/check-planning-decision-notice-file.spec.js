@@ -1,3 +1,8 @@
+/*
+ * CDP Migration
+ * Changes: removed a space from the end of a test name
+ */
+
 import constants from '../../../utils/constants.js'
 import { submitGetRequest, submitPostRequest } from '../helpers/server.js'
 import * as azureStorage from '../../../utils/azure-storage.js'
@@ -27,7 +32,7 @@ describe(url, () => {
       expect(response.headers.location).toBe(constants.routes.DEVELOPER_TASKLIST)
     })
 
-    it('should allow an alternative planning decision document file to be uploaded ', async () => {
+    it('should allow an alternative planning decision document file to be uploaded', async () => {
       const spy = jest.spyOn(azureStorage, 'deleteBlobFromContainers')
       postOptions.payload.checkPlanningDecisionNotice = 'no'
       const response = await submitPostRequest(postOptions, 302, sessionData)
