@@ -1,3 +1,8 @@
+/*
+ * CDP Migration
+ * Changes: awaited the plugin's register in a beforeAll
+ */
+
 import plugin from '../auth.js'
 import auth from '../../utils/auth.js'
 
@@ -12,9 +17,11 @@ const server = {
     default: () => { }
   }
 }
-plugin.register(server, {})
 
 describe('auth plugin', () => {
+  beforeAll(async () => {
+    await plugin.register(server, {})
+  })
   it('is a plugin', () => {
     expect(plugin.name).toEqual('auth')
     expect(typeof plugin.register).toEqual('function')

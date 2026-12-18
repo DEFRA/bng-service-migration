@@ -1,3 +1,8 @@
+/*
+ * CDP Migration
+ * Changes: removed an await on a value that isn't a promise
+ */
+
 import fs from 'fs'
 import BngMetricSingleDataExtractor from '../bng-metric-single-data-extractor.js'
 import bngMetricService from '../../../service.js'
@@ -296,6 +301,6 @@ describe('BNG data extractor test', () => {
     const readableStreamv3 = fs.createReadStream('packages/bng-metric-service/src/__mock-data__/metric-file/metric-4.1-draft.xlsm')
     const bngMetricDataExtractor = new BngMetricSingleDataExtractor()
     const response = await bngMetricDataExtractor.extractContent(readableStreamv3, options)
-    await expect(response.validation.isDraftVersion).toBe(true)
+    expect(response.validation.isDraftVersion).toBe(true)
   })
 })
