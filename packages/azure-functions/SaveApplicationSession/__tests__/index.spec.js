@@ -244,8 +244,8 @@ describe('Save Application Session', () => {
   })
 
   // Records today's behaviour: with no reference key for the application type,
-  // the function makes a new reference every time, and saves it under the key
-  // "undefined"
+  // the function saves the reference under the key "undefined". It makes a new
+  // reference for every request that doesn't have that key
   it('Should save a new reference under the key "undefined" for an application type it doesn\'t know', async () => {
     createApplicationReference.mockResolvedValue({
       rows: [{ application_reference: gainSiteReference }]
