@@ -1,4 +1,9 @@
-import { submitGetRequest, submitPostRequest } from '../helpers/server.js'
+/*
+ * CDP Migration
+ * Changes: renamed test helpers to start with expect
+ */
+
+import { expectGetRequest, expectPostRequest } from '../helpers/server.js'
 import creditsPurchaseConstants from '../../../utils/credits-purchase-constants.js'
 
 const url = creditsPurchaseConstants.routes.CREDITS_PURCHASE_NATIONALITY
@@ -34,13 +39,13 @@ const mockNationalitiesDuplicates = {
 describe(url, () => {
   describe('GET', () => {
     it(`should render the ${url.substring(1)} view`, async () => {
-      await submitGetRequest({ url })
+      await expectGetRequest({ url })
     })
 
     it('should render the view with previous values if in cache', async () => {
       const sessionData = {}
       sessionData[creditsPurchaseConstants.redisKeys.CREDITS_PURCHASE_NATIONALITY] = mockNationalities
-      const res = await submitGetRequest({ url }, 200, sessionData)
+      const res = await expectGetRequest({ url }, 200, sessionData)
       expect(res.payload).toContain(mockNationalities.nationality1)
       expect(res.payload).toContain(mockNationalities.nationality2)
     })
@@ -57,26 +62,26 @@ describe(url, () => {
 
     it('Should continue journey if user enters nationalities', async () => {
       postOptions.payload = mockNationalities
-      const res = await submitPostRequest(postOptions)
+      const res = await expectPostRequest(postOptions)
       expect(res.headers.location).toEqual(creditsPurchaseConstants.routes.CREDITS_PURCHASE_CUSTOMER_DUE_DILIGENCE)
     })
 
     it('Should continue journey if user enters nationality in any drop down', async () => {
       postOptions.payload = mockNationalitiesAlt
-      const res = await submitPostRequest(postOptions)
+      const res = await expectPostRequest(postOptions)
       expect(res.headers.location).toEqual(creditsPurchaseConstants.routes.CREDITS_PURCHASE_CUSTOMER_DUE_DILIGENCE)
     })
 
     it('Should fail journey if user doesnt select a nationality', async () => {
       postOptions.payload = mockNationalitiesNone
-      const res = await submitPostRequest(postOptions, 200)
+      const res = await expectPostRequest(postOptions, 200)
       expect(res.payload).toContain('There is a problem')
       expect(res.payload).toContain('Select a nationality from the dropdown list')
     })
 
     it('Should fail journey and display an error if user selects duplicate nationalities', async () => {
       postOptions.payload = mockNationalitiesDuplicates
-      const res = await submitPostRequest(postOptions, 200)
+      const res = await expectPostRequest(postOptions, 200)
       expect(res.payload).toContain('There is a problem')
       expect(res.payload).toContain('Remove duplicate nationality')
     })

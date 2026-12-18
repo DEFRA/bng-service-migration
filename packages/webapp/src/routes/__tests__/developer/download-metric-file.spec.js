@@ -1,9 +1,10 @@
 /*
  * CDP Migration
- * Changes: removed a repeated 'it' from the start of a test name
+ * Changes: removed a repeated 'it' from the start of a test name; renamed test
+ *   helpers to start with expect
  */
 
-import { submitGetRequest } from '../helpers/server.js'
+import { expectGetRequest } from '../helpers/server.js'
 import { promises as fs } from 'fs'
 const url = '/developer/download-metric-file'
 const mockDataPath = 'packages/webapp/src/__mock-data__/uploads/metric-file'
@@ -28,7 +29,7 @@ describe(url, () => {
         return 'metric-file.xlsx'
       })
 
-      await submitGetRequest({ url })
+      await expectGetRequest({ url })
     })
   })
 })

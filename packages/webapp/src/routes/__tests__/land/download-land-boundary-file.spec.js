@@ -1,9 +1,10 @@
 /*
  * CDP Migration
- * Changes: removed a repeated 'it' from the start of a test name
+ * Changes: removed a repeated 'it' from the start of a test name; renamed test
+ *   helpers to start with expect
  */
 
-import { submitGetRequest } from '../helpers/server.js'
+import { expectGetRequest } from '../helpers/server.js'
 import { promises as fs } from 'fs'
 import constants from '../../../utils/constants.js'
 const url = constants.routes.DOWNLOAD_LAND_BOUNDARY
@@ -21,7 +22,7 @@ describe(url, () => {
           resolve(file)
         })
       })
-      await submitGetRequest({ url })
+      await expectGetRequest({ url })
     })
   })
 })

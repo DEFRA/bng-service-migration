@@ -1,10 +1,11 @@
 /*
  * CDP Migration
- * Changes: removed a space from the end of a test name
+ * Changes: removed a space from the end of a test name; renamed test helpers to
+ *   start with expect
  */
 
 import constants from '../../../utils/constants.js'
-import { submitGetRequest, submitPostRequest } from '../helpers/server.js'
+import { expectGetRequest, expectPostRequest } from '../helpers/server.js'
 const url = constants.routes.CHECK_LEGAL_AGREEMENT_FILES
 const mockDataPath = 'packages/webapp/src/__mock-data__/uploads/legal-agreements'
 jest.mock('../../../utils/azure-storage.js')
@@ -48,7 +49,7 @@ describe(url, () => {
   })
   describe('GET', () => {
     it(`should render the ${url.substring(1)} view`, async () => {
-      await submitGetRequest({ url })
+      await expectGetRequest({ url })
     })
     it('should show all legal agreement files that are added', async () => {
       const request = {
@@ -86,12 +87,12 @@ describe(url, () => {
 
     it('should allow confirmation that the correct legal agreement file has been uploaded', async () => {
       postOptions.payload.checkLegalAgreement = constants.confirmLegalAgreementOptions.YES
-      await submitPostRequest(postOptions, 302, sessionData)
+      await expectPostRequest(postOptions, 302, sessionData)
     })
 
     it('should allow another legal agreement file to be uploaded', async () => {
       postOptions.payload.checkLegalAgreement = constants.confirmLegalAgreementOptions.NO
-      const response = await submitPostRequest(postOptions, 302, sessionData)
+      const response = await expectPostRequest(postOptions, 302, sessionData)
       expect(response.headers.location).toBe(constants.routes.UPLOAD_LEGAL_AGREEMENT)
     })
 
@@ -118,7 +119,7 @@ describe(url, () => {
       expect(viewResult).toBe(constants.routes.NEED_ADD_ALL_RESPONSIBLE_BODIES)
     })
     it('should detect an invalid response from user', async () => {
-      const response = await submitPostRequest(postOptions, 200, sessionData)
+      const response = await expectPostRequest(postOptions, 200, sessionData)
       expect(response.payload).toContain('There is a problem')
       expect(response.payload).toContain('Select yes if you have added all legal agreement files')
     })

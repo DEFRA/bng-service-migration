@@ -1,4 +1,9 @@
-import { submitGetRequest, submitPostRequest } from '../helpers/server.js'
+/*
+ * CDP Migration
+ * Changes: renamed test helpers to start with expect
+ */
+
+import { expectGetRequest, expectPostRequest } from '../helpers/server.js'
 import constants from '../../../utils/constants.js'
 import { SessionMap } from '../../../utils/sessionMap.js'
 
@@ -36,7 +41,7 @@ describe(url, () => {
 
   describe('GET', () => {
     it(`should render the ${url.substring(1)} view`, async () => {
-      const response = await submitGetRequest({ url })
+      const response = await expectGetRequest({ url })
       expect(response.statusCode).toBe(200)
     })
 
@@ -51,12 +56,12 @@ describe(url, () => {
     })
     it('should return an error for empty id in query string', async () => {
       const queryUrl = url + '?id='
-      const response = await submitGetRequest({ url: queryUrl }, 400)
+      const response = await expectGetRequest({ url: queryUrl }, 400)
       expect(response.statusCode).toBe(400)
     })
     it('should return an error for invalid id in query string', async () => {
       const queryUrl = url + '?id=$'
-      const response = await submitGetRequest({ url: queryUrl }, 400)
+      const response = await expectGetRequest({ url: queryUrl }, 400)
       expect(response.statusCode).toBe(400)
     })
     it(`should render the ${url.substring(1)} view without responsibleBody`, async () => {
@@ -86,12 +91,12 @@ describe(url, () => {
     })
     it('should return an error for empty id in query string', async () => {
       const queryUrl = url + '?id='
-      const response = await submitPostRequest({ url: queryUrl }, 400)
+      const response = await expectPostRequest({ url: queryUrl }, 400)
       expect(response.statusCode).toBe(400)
     })
     it('should return an error for invalid id in query string', async () => {
       const queryUrl = url + '?id=$'
-      const response = await submitPostRequest({ url: queryUrl }, 400)
+      const response = await expectPostRequest({ url: queryUrl }, 400)
       expect(response.statusCode).toBe(400)
     })
     it('should edit responsibleBody to legal agreement and redirect to CHECK_RESPONSIBLE_BODIES page by using id', async () => {

@@ -1,4 +1,9 @@
-import { submitGetRequest, submitPostRequest } from '../helpers/server.js'
+/*
+ * CDP Migration
+ * Changes: renamed test helpers to start with expect
+ */
+
+import { expectGetRequest, expectPostRequest } from '../helpers/server.js'
 import constants from '../../../utils/constants.js'
 import { SessionMap } from '../../../utils/sessionMap.js'
 const url = constants.routes.ADD_PLANNING_AUTHORITY
@@ -32,16 +37,16 @@ describe(url, () => {
     jest.mock('../../../utils/get-lpas.js')
 
     it(`should render the ${url.substring(1)} view`, async () => {
-      await submitGetRequest({ url })
+      await expectGetRequest({ url })
     })
     it('should return an error for empty id in query string', async () => {
       const queryUrl = url + '?id='
-      const response = await submitGetRequest({ url: queryUrl }, 400)
+      const response = await expectGetRequest({ url: queryUrl }, 400)
       expect(response.statusCode).toBe(400)
     })
     it('should return an error for invalid id in query string', async () => {
       const queryUrl = url + '?id=$'
-      const response = await submitGetRequest({ url: queryUrl }, 400)
+      const response = await expectGetRequest({ url: queryUrl }, 400)
       expect(response.statusCode).toBe(400)
     })
     it('should render ADD_PLANNING_AUTHORITY view with localPlanningAuthority data to change', async () => {
@@ -68,17 +73,17 @@ describe(url, () => {
 
     it('Should continue journey if localPlanningAuthority name is provided', async () => {
       postOptions.payload = { localPlanningAuthority: 'Planning Authority 1' }
-      const res = await submitPostRequest(postOptions, 302, sessionData)
+      const res = await expectPostRequest(postOptions, 302, sessionData)
       expect(res.headers.location).toEqual(constants.routes.CHECK_PLANNING_AUTHORITIES)
     })
     it('should return an error for empty id in query string', async () => {
       const queryUrl = url + '?id='
-      const response = await submitPostRequest({ url: queryUrl }, 400, sessionData)
+      const response = await expectPostRequest({ url: queryUrl }, 400, sessionData)
       expect(response.statusCode).toBe(400)
     })
     it('should return an error for invalid id in query string', async () => {
       const queryUrl = url + '?id=$'
-      const response = await submitPostRequest({ url: queryUrl }, 400, sessionData)
+      const response = await expectPostRequest({ url: queryUrl }, 400, sessionData)
       expect(response.statusCode).toBe(400)
     })
     it('should edit planning authority and redirect to CHECK_PLANNING_AUTHORITIES page by using id', async () => {
@@ -96,7 +101,7 @@ describe(url, () => {
     })
 
     it('Should show error message if no lpa name is provided', async () => {
-      const res = await submitPostRequest(postOptions, 200, sessionData)
+      const res = await expectPostRequest(postOptions, 200, sessionData)
       expect(res.payload).toContain('There is a problem')
       expect(res.payload).toContain('Enter and select a local planning authority')
     })

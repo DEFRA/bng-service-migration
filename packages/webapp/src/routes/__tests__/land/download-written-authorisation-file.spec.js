@@ -1,9 +1,10 @@
 /*
  * CDP Migration
- * Changes: removed a repeated 'it' from the start of a test name
+ * Changes: removed a repeated 'it' from the start of a test name; renamed test
+ *   helpers to start with expect
  */
 
-import { submitGetRequest } from '../helpers/server.js'
+import { expectGetRequest } from '../helpers/server.js'
 import { promises as fs } from 'fs'
 import constants from '../../../utils/constants.js'
 import application from '../../../__mock-data__/test-application.js'
@@ -24,7 +25,7 @@ describe(url, () => {
       })
       const sessionData = JSON.parse(application.dataString)
       sessionData[constants.redisKeys.WRITTEN_AUTHORISATION_LOCATION] = 'written-authorisation.pdf'
-      await submitGetRequest({ url }, 200, sessionData)
+      await expectGetRequest({ url }, 200, sessionData)
     })
   })
 })

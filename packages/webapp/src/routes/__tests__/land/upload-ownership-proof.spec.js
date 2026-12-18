@@ -1,9 +1,10 @@
 /*
  * CDP Migration
- * Changes: tests are async and use isolateModulesAsync instead of done
+ * Changes: tests are async and use isolateModulesAsync instead of done; renamed
+ *   test helpers to start with expect
  */
 
-import { submitGetRequest, uploadFile } from '../helpers/server.js'
+import { expectGetRequest, expectFileUpload } from '../helpers/server.js'
 import { recreateContainers } from '@defra/bng-azure-storage-test-utils'
 import constants from '../../../utils/constants'
 const PROOF_OF_OWNERSHIP_FORM_ELEMENT_NAME = 'landOwnership'
@@ -14,7 +15,7 @@ const mockDataPath = 'packages/webapp/src/__mock-data__/uploads/legal-agreements
 describe('Proof of ownership upload controller tests', () => {
   describe('GET', () => {
     it(`should render the ${url.substring(1)} view`, async () => {
-      await submitGetRequest({ url })
+      await expectGetRequest({ url })
     })
   })
 
@@ -61,7 +62,7 @@ describe('Proof of ownership upload controller tests', () => {
           id: '1',
           confirmed: false
         }]
-        await uploadFile(uploadConfig)
+        await expectFileUpload(uploadConfig)
       })
     })
 
@@ -69,7 +70,7 @@ describe('Proof of ownership upload controller tests', () => {
       await jest.isolateModulesAsync(async () => {
         const uploadConfig = Object.assign({}, baseConfig)
         uploadConfig.filePath = `${mockDataPath}/49MB.pdf`
-        await uploadFile(uploadConfig)
+        await expectFileUpload(uploadConfig)
       })
     })
 
@@ -78,7 +79,7 @@ describe('Proof of ownership upload controller tests', () => {
         const uploadConfig = Object.assign({}, baseConfig)
         uploadConfig.hasError = true
         uploadConfig.filePath = `${mockDataPath}/55MB.pdf`
-        const res = await uploadFile(uploadConfig)
+        const res = await expectFileUpload(uploadConfig)
         expect(res.payload).toContain('There is a problem')
         expect(res.payload).toContain('The selected file must not be larger than 50MB')
       })
@@ -90,7 +91,7 @@ describe('Proof of ownership upload controller tests', () => {
         const uploadConfig = Object.assign({}, baseConfig)
         uploadConfig.hasError = true
         uploadConfig.filePath = `${mockDataPath}/50MB.pdf`
-        const res = await uploadFile(uploadConfig)
+        const res = await expectFileUpload(uploadConfig)
         expect(res.payload).toContain('There is a problem')
         expect(res.payload).toContain(`The selected file must not be larger than ${process.env.MAX_GEOSPATIAL_LAND_BOUNDARY_UPLOAD_MB}MB`)
       })
@@ -101,7 +102,7 @@ describe('Proof of ownership upload controller tests', () => {
         const uploadConfig = Object.assign({}, baseConfig)
         uploadConfig.hasError = true
         uploadConfig.filePath = `${mockDataPath}/empty-legal-agreement.pdf`
-        const res = await uploadFile(uploadConfig)
+        const res = await expectFileUpload(uploadConfig)
         expect(res.payload).toContain('There is a problem')
         expect(res.payload).toContain('The selected file is empty')
       })
@@ -112,7 +113,7 @@ describe('Proof of ownership upload controller tests', () => {
         const uploadConfig = Object.assign({}, baseConfig)
         uploadConfig.hasError = true
         uploadConfig.filePath = `${mockDataPath}/wrong-extension.txt`
-        const res = await uploadFile(uploadConfig)
+        const res = await expectFileUpload(uploadConfig)
         expect(res.payload).toContain('There is a problem')
         expect(res.payload).toContain('The selected file must be a DOC, DOCX or PDF')
       })
@@ -122,7 +123,7 @@ describe('Proof of ownership upload controller tests', () => {
       await jest.isolateModulesAsync(async () => {
         const uploadConfig = Object.assign({}, baseConfig)
         uploadConfig.hasError = true
-        const res = await uploadFile(uploadConfig, 200)
+        const res = await expectFileUpload(uploadConfig, 200)
         expect(res.payload).toContain('There is a problem')
         expect(res.payload).toContain('Select a proof of land ownership file')
       })
@@ -132,7 +133,7 @@ describe('Proof of ownership upload controller tests', () => {
       await jest.isolateModulesAsync(async () => {
         const uploadConfig = Object.assign({}, baseConfig)
         uploadConfig.filePath = `${mockDataPath}/50MB.pdf`
-        await uploadFile(uploadConfig, 200)
+        await expectFileUpload(uploadConfig, 200)
       })
     })
   })

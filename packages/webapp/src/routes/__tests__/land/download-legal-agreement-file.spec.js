@@ -1,10 +1,11 @@
 /*
  * CDP Migration
- * Changes: removed a repeated 'it' from the start of a test name
+ * Changes: removed a repeated 'it' from the start of a test name; renamed test
+ *   helpers to start with expect
  */
 
 import { promises as fs } from 'fs'
-import { submitGetRequest } from '../helpers/server.js'
+import { expectGetRequest } from '../helpers/server.js'
 import constants from '../../../utils/constants.js'
 const url = constants.routes.DOWNLOAD_LEGAL_AGREEMENT
 const mockDataPath = 'packages/webapp/src/__mock-data__/uploads/legal-agreements'
@@ -65,12 +66,12 @@ describe(url, () => {
     })
     it('should return an error for empty id in query string', async () => {
       const queryUrl = url + '?id='
-      const response = await submitGetRequest({ url: queryUrl }, 400)
+      const response = await expectGetRequest({ url: queryUrl }, 400)
       expect(response.statusCode).toBe(400)
     })
     it('should return an error for invalid id in query string', async () => {
       const queryUrl = url + '?id=$'
-      const response = await submitGetRequest({ url: queryUrl }, 400)
+      const response = await expectGetRequest({ url: queryUrl }, 400)
       expect(response.statusCode).toBe(400)
     })
   })

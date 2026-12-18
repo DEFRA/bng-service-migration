@@ -1,4 +1,9 @@
-import { submitGetRequest } from '../helpers/server.js'
+/*
+ * CDP Migration
+ * Changes: renamed test helpers to start with expect
+ */
+
+import { expectGetRequest } from '../helpers/server.js'
 import constants from '../../../utils/constants.js'
 const url = constants.routes.LAND_OWNERSHIP_REMOVE
 
@@ -41,7 +46,7 @@ describe(url, () => {
 
   describe('GET', () => {
     it(`should render the ${url.substring(1)} view`, async () => {
-      await submitGetRequest({ url: `${url}?id=0` })
+      await expectGetRequest({ url: `${url}?id=0` })
     })
 
     it('should redirect to land ownership list page if there is no data', async () => {

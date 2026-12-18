@@ -1,13 +1,18 @@
+/*
+ * CDP Migration
+ * Changes: renamed test helpers to start with expect
+ */
+
 import constants from '../../../utils/constants.js'
 import changeRegistrationMetric from '../../combined-case/change-registration-metric.js'
 import applicationSession from '../../../__mocks__/application-session.js'
-import { submitGetRequest } from '../helpers/server.js'
+import { expectGetRequest } from '../helpers/server.js'
 const url = constants.routes.COMBINED_CASE_CHANGE_REGISTRATION_METRIC
 
 describe(url, () => {
   describe('GET', () => {
     it(`should render the ${url.substring(1)} view`, async () => {
-      await submitGetRequest({ url })
+      await expectGetRequest({ url })
     })
   })
 

@@ -1,4 +1,9 @@
-import { submitGetRequest, submitPostRequest } from '../helpers/server.js'
+/*
+ * CDP Migration
+ * Changes: renamed test helpers to start with expect
+ */
+
+import { expectGetRequest, expectPostRequest } from '../helpers/server.js'
 import constants from '../../../utils/credits-purchase-constants.js'
 import lojConstants from '../../../utils/loj-constants.js'
 const url = constants.routes.CREDITS_PURCHASE_DEVELOPMENT_PROJECT_INFORMATION
@@ -32,16 +37,16 @@ describe(url, () => {
     jest.mock('../../../utils/get-lpas.js')
 
     it(`should render the ${url.substring(1)} view`, async () => {
-      await submitGetRequest({ url })
+      await expectGetRequest({ url })
     })
     it('should return an error for empty id in query string', async () => {
       const queryUrl = url + '?id='
-      const response = await submitGetRequest({ url: queryUrl }, 400)
+      const response = await expectGetRequest({ url: queryUrl }, 400)
       expect(response.statusCode).toBe(400)
     })
     it('should return an error for invalid id in query string', async () => {
       const queryUrl = url + '?id=$'
-      const response = await submitGetRequest({ url: queryUrl }, 400)
+      const response = await expectGetRequest({ url: queryUrl }, 400)
       expect(response.statusCode).toBe(400)
     })
   })
@@ -60,12 +65,12 @@ describe(url, () => {
         planningApplicationRef: 'ref',
         developmentName: 'dev name'
       }
-      const res = await submitPostRequest(postOptions)
+      const res = await expectPostRequest(postOptions)
       expect(res.headers.location).toEqual(constants.routes.CREDITS_PURCHASE_TASK_LIST)
     })
 
     it('Should show error message if no lpa name is provided', async () => {
-      const res = await submitPostRequest(postOptions, 200)
+      const res = await expectPostRequest(postOptions, 200)
       expect(res.payload).toContain('There is a problem')
       expect(res.payload).toContain('Enter and select a local planning authority')
     })

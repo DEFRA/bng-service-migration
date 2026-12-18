@@ -1,4 +1,9 @@
-import { submitGetRequest } from './helpers/server.js'
+/*
+ * CDP Migration
+ * Changes: renamed test helpers to start with expect
+ */
+
+import { expectGetRequest } from './helpers/server.js'
 import constants from '../../utils/constants.js'
 import auth from '../../utils/auth.js'
 const url = constants.routes.SIGNOUT
@@ -12,7 +17,7 @@ describe('Signout handler', () => {
         href: 'logout-url'
       }
     })
-    const response = await submitGetRequest({ url }, 302)
+    const response = await expectGetRequest({ url }, 302)
     expect(response.headers.location).toEqual('logout-url')
     expect(auth.logout).toHaveBeenCalledTimes(1)
     expect(auth.getLogoutUrl).toHaveBeenCalledTimes(1)
@@ -26,7 +31,7 @@ describe('Signout handler', () => {
     auth.logout = jest.fn().mockImplementation(() => {
       throw new Error('test error')
     })
-    const response = await submitGetRequest({ url }, 302)
+    const response = await expectGetRequest({ url }, 302)
     expect(response.headers.location).toEqual('logout-url')
     expect(auth.logout).toHaveBeenCalledTimes(1)
     expect(auth.getLogoutUrl).toHaveBeenCalledTimes(1)
@@ -40,7 +45,7 @@ describe('Signout handler', () => {
     const sessionData = {
     }
     sessionData[`${constants.redisKeys.SAVE_APPLICATION_SESSION_ON_SIGNOUT_OR_JOURNEY_CHANGE}`] = true
-    const response = await submitGetRequest({ url }, 302, sessionData)
+    const response = await expectGetRequest({ url }, 302, sessionData)
     expect(response.headers.location).toEqual('logout-url')
     expect(auth.logout).toHaveBeenCalledTimes(1)
     expect(auth.getLogoutUrl).toHaveBeenCalledTimes(1)
@@ -54,7 +59,7 @@ describe('Signout handler', () => {
     const sessionData = {
       [constants.redisKeys.APPLICATION_TYPE]: 'Registration'
     }
-    await submitGetRequest({ url }, 302, sessionData)
+    await expectGetRequest({ url }, 302, sessionData)
     expect(auth.getLogoutUrl).toHaveBeenCalledWith('Registration')
   })
   it('Should determine application type as Registration for a `land` url referer if APPLICATION_TYPE is not present', async () => {
@@ -69,7 +74,7 @@ describe('Signout handler', () => {
         referer: 'http://localhost:3000/land/test-url'
       }
     }
-    await submitGetRequest(options, 302, {})
+    await expectGetRequest(options, 302, {})
     expect(auth.getLogoutUrl).toHaveBeenCalledWith('Registration')
   })
   it('Should determine application type as Allocation for a `developer` url referer if APPLICATION_TYPE is not present', async () => {
@@ -84,7 +89,7 @@ describe('Signout handler', () => {
         referer: 'http://localhost:3000/developer/test-url'
       }
     }
-    await submitGetRequest(options, 302, {})
+    await expectGetRequest(options, 302, {})
     expect(auth.getLogoutUrl).toHaveBeenCalledWith('Allocation')
   })
   it('Should determine application type as CreditsPurchase for a `credits-purchase` url referer if APPLICATION_TYPE is not present', async () => {
@@ -99,7 +104,7 @@ describe('Signout handler', () => {
         referer: 'http://localhost:3000/credits-purchase/test-url'
       }
     }
-    await submitGetRequest(options, 302, {})
+    await expectGetRequest(options, 302, {})
     expect(auth.getLogoutUrl).toHaveBeenCalledWith('CreditsPurchase')
   })
   it('Should determine application type as CombinedCase for a `combined-case` url referer if APPLICATION_TYPE is not present', async () => {
@@ -114,7 +119,7 @@ describe('Signout handler', () => {
         referer: 'http://localhost:3000/combined-case/test-url'
       }
     }
-    await submitGetRequest(options, 302, {})
+    await expectGetRequest(options, 302, {})
     expect(auth.getLogoutUrl).toHaveBeenCalledWith('CombinedCase')
   })
   it('Should determine application type as `null` by default from the referer header if APPLICATION_TYPE is not present', async () => {
@@ -129,7 +134,7 @@ describe('Signout handler', () => {
         referer: 'http://localhost:3000/test-url'
       }
     }
-    await submitGetRequest(options, 302, {})
+    await expectGetRequest(options, 302, {})
     expect(auth.getLogoutUrl).toHaveBeenCalledWith(null)
   })
 })

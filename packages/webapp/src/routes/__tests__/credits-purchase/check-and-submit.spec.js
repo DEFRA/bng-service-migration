@@ -1,9 +1,10 @@
 /*
  * CDP Migration
- * Changes: tests are async and use isolateModulesAsync instead of done
+ * Changes: tests are async and use isolateModulesAsync instead of done; renamed
+ *   test helpers to start with expect
  */
 
-import { submitGetRequest } from '../helpers/server.js'
+import { expectGetRequest } from '../helpers/server.js'
 import setCreditsApplicationSession from '../../../__mocks__/credits-application-session.js'
 import applicant from '../../../__mocks__/applicant.js'
 import creditsPurchaseConstants from '../../../utils/credits-purchase-constants.js'
@@ -23,7 +24,7 @@ describe(url, () => {
   describe('GET', () => {
     it(`should render the ${url.substring(1)} view for an individual application`, async () => {
       const session = setCreditsApplicationSession()
-      const res = await submitGetRequest({ url }, 200, session.values)
+      const res = await expectGetRequest({ url }, 200, session.values)
       expect(res.payload).toContain('Geoff')
     })
 
@@ -31,19 +32,19 @@ describe(url, () => {
       const session = setCreditsApplicationSession()
       session.set(creditsPurchaseConstants.redisKeys.CREDITS_PURCHASE_USER_TYPE, creditsPurchaseConstants.applicantTypes.ORGANISATION)
       session.set(creditsPurchaseConstants.redisKeys.CREDITS_PURCHASE_NATIONALITY, null)
-      const res = await submitGetRequest({ url }, 200, session.values)
+      const res = await expectGetRequest({ url }, 200, session.values)
       expect(res.payload).not.toContain('Geoff')
     })
 
     it('should handle missing values from the metric', async () => {
       const session = setCreditsApplicationSession()
       session.set(creditsPurchaseConstants.redisKeys.CREDITS_PURCHASE_METRIC_DATA, { startPage: { } })
-      await submitGetRequest({ url }, 200, session.values)
+      await expectGetRequest({ url }, 200, session.values)
     })
     it('should redirect to MANAGE_BIODIVERSITY_GAINS if the application has already been submitted', async () => {
       const session = setCreditsApplicationSession()
       session.set(creditsPurchaseConstants.redisKeys.CREDITS_PURCHASE_APPLICATION_SUBMITTED, true)
-      const res = await submitGetRequest({ url }, 302, session.values)
+      const res = await expectGetRequest({ url }, 302, session.values)
       expect(res.headers.location).toBe(constants.routes.MANAGE_BIODIVERSITY_GAINS)
     })
   })

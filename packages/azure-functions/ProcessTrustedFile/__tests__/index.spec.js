@@ -1,7 +1,8 @@
 /*
  * CDP Migration
  * Changes: tests are async and use isolateModulesAsync instead of done; removed
- *   spaces from the end of test names
+ *   spaces from the end of test names; renamed test helpers to start with
+ *   expect
  */
 
 import processTrustedFile from '../index.mjs'
@@ -18,15 +19,15 @@ const LOJ_METRIC_UPLOAD_TYPE = 'metric-upload'
 
 describe('Trusted file processing', () => {
   it('should process a known metric file.', async () => {
-    await performValidMetricFileProcessingTest(METRIC_FILE_EXTENSION)
+    await expectMetricFileProcessed(METRIC_FILE_EXTENSION)
   })
 
   it('should process a known developer metric file.', async () => {
-    await performDeveloperValidMetricFileProcessingTest(METRIC_FILE_EXTENSION)
+    await expectDeveloperMetricFileProcessed(METRIC_FILE_EXTENSION)
   })
 
   it('should process a known credits metric file.', async () => {
-    await performCreditsValidMetricFileProcessingTest(METRIC_FILE_EXTENSION)
+    await expectCreditsMetricFileProcessed(METRIC_FILE_EXTENSION)
   })
 
   it('should not process an unsupported file type.', async () => {
@@ -176,7 +177,7 @@ const buildConfig = (fileExtension, uploadType, epsg) => {
   return config
 }
 
-const performValidMetricFileProcessingTest = async (fileExtension) => {
+const expectMetricFileProcessed = async (fileExtension) => {
   await jest.isolateModulesAsync(async () => {
     const testConfig = buildConfig(fileExtension, 'metric-upload')
     blobStorageConnector.downloadStreamIfExists = jest.fn().mockImplementation(async () => {
@@ -193,7 +194,7 @@ const performValidMetricFileProcessingTest = async (fileExtension) => {
   })
 }
 
-const performDeveloperValidMetricFileProcessingTest = async (fileExtension) => {
+const expectDeveloperMetricFileProcessed = async (fileExtension) => {
   await jest.isolateModulesAsync(async () => {
     const testConfig = buildConfig(fileExtension, DEVELOPER_METRIC_UPLOAD_TYPE)
     blobStorageConnector.downloadStreamIfExists = jest.fn().mockImplementation(async () => {
@@ -210,7 +211,7 @@ const performDeveloperValidMetricFileProcessingTest = async (fileExtension) => {
   })
 }
 
-const performCreditsValidMetricFileProcessingTest = async (fileExtension) => {
+const expectCreditsMetricFileProcessed = async (fileExtension) => {
   await jest.isolateModulesAsync(async () => {
     const testConfig = buildConfig(fileExtension, CREDITS_PURCHASE_METRIC_UPLOAD_TYPE)
     blobStorageConnector.downloadStreamIfExists = jest.fn().mockImplementation(async () => {

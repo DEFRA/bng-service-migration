@@ -1,4 +1,9 @@
-import { submitGetRequest } from '../helpers/server.js'
+/*
+ * CDP Migration
+ * Changes: renamed test helpers to start with expect
+ */
+
+import { expectGetRequest } from '../helpers/server.js'
 import creditsPurchaseConstants from '../../../utils/credits-purchase-constants.js'
 
 const url = creditsPurchaseConstants.routes.CREDITS_PURCHASE_TASK_LIST
@@ -12,7 +17,7 @@ describe(url, () => {
       }
     })
     it(`should render the ${url.substring(1)} view`, async () => {
-      await submitGetRequest({ url })
+      await expectGetRequest({ url })
     })
     it('should render view with no completed task', async () => {
       let viewResult, contextResult
@@ -30,7 +35,7 @@ describe(url, () => {
       const creditsPurchaseTasklist = require('../../../routes/credits-purchase/tasklist')
       await creditsPurchaseTasklist.default[0].handler(request, h)
 
-      const response = await submitGetRequest(getOptions)
+      const response = await expectGetRequest(getOptions)
       expect(response.statusCode).toBe(200)
       expect(viewResult).toEqual('credits-purchase/tasklist')
       expect(contextResult.tasks.taskList.length).toEqual(7)

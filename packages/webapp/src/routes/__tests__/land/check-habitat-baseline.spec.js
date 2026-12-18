@@ -1,13 +1,18 @@
+/*
+ * CDP Migration
+ * Changes: renamed test helpers to start with expect
+ */
+
 import constants from '../../../utils/constants.js'
 import checkHabitatBaseline from '../../land/check-habitat-baseline.js'
 import applicationSession from '../../../__mocks__/application-session.js'
-import { submitGetRequest, submitPostRequest } from '../helpers/server.js'
+import { expectGetRequest, expectPostRequest } from '../helpers/server.js'
 const url = constants.routes.CHECK_HABITAT_BASELINE
 
 describe(url, () => {
   describe('GET', () => {
     it(`should render the ${url.substring(1)} view`, async () => {
-      await submitGetRequest({ url })
+      await expectGetRequest({ url })
     })
 
     it(`should render the ${url.substring(1)} view`, async () => {
@@ -30,7 +35,7 @@ describe(url, () => {
     it('Should continue journey to check habitat creation', async () => {
       const sessionData = {}
       sessionData[constants.redisKeys.APPLICATION_TYPE] = constants.applicationTypes.REGISTRATION
-      const res = await submitPostRequest({ url }, 302, sessionData)
+      const res = await expectPostRequest({ url }, 302, sessionData)
       expect(res.headers.location).toEqual(constants.routes.CHECK_HABITAT_CREATED)
     })
   })

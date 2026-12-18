@@ -1,4 +1,9 @@
-import { submitGetRequest } from '../helpers/server.js'
+/*
+ * CDP Migration
+ * Changes: renamed test helpers to start with expect
+ */
+
+import { expectGetRequest } from '../helpers/server.js'
 import developerApplicationData from '../../../__mocks__/developer-application-data.js'
 import setDeveloperApplicationSession from '../../../__mocks__/developer-application-session.js'
 import applicant from '../../../__mocks__/applicant.js'
@@ -37,7 +42,7 @@ describe(url, () => {
     it(`should render the ${url.substring(1)} view for an organisation application`, async () => {
       jest.spyOn(taskListUtil, 'getTaskList').mockReturnValue({ canSubmit: true })
 
-      const res = await submitGetRequest({ url }, 200, developerApplicationData)
+      const res = await expectGetRequest({ url }, 200, developerApplicationData)
       expect(res.payload).not.toContain('Geoff')
     })
 
@@ -50,7 +55,7 @@ describe(url, () => {
 
       jest.spyOn(taskListUtil, 'getTaskList').mockReturnValue({ canSubmit: true })
 
-      const res = await submitGetRequest({ url }, 200, sessionData)
+      const res = await expectGetRequest({ url }, 200, sessionData)
       expect(res.payload).not.toContain('Geoff')
       expect(res.payload).toContain('Client is a landowner or leaseholder')
       expect(res.payload).not.toContain('Applying as landowner or leaseholder')
@@ -69,7 +74,7 @@ describe(url, () => {
 
       jest.spyOn(taskListUtil, 'getTaskList').mockReturnValue({ canSubmit: true })
 
-      const res = await submitGetRequest({ url }, 200, sessionData)
+      const res = await expectGetRequest({ url }, 200, sessionData)
       expect(res.payload).not.toContain('Geoff')
       expect(res.payload).toContain('Client is a landowner or leaseholder')
       expect(res.payload).not.toContain('Applying as landowner or leaseholder')
@@ -95,7 +100,7 @@ describe(url, () => {
 
       jest.spyOn(taskListUtil, 'getTaskList').mockReturnValue({ canSubmit: true })
 
-      const res = await submitGetRequest({ url }, 200, sessionData)
+      const res = await expectGetRequest({ url }, 200, sessionData)
       expect(res.payload).not.toContain('Geoff')
       expect(res.payload).toContain('Client is a landowner or leaseholder')
       expect(res.payload).not.toContain('Applying as landowner or leaseholder')
@@ -108,7 +113,7 @@ describe(url, () => {
     it('should redirect the view for an organisation application when canSubmit is false', async () => {
       jest.spyOn(taskListUtil, 'getTaskList').mockReturnValue({ canSubmit: false })
 
-      const res = await submitGetRequest({ url }, 302, developerApplicationData)
+      const res = await expectGetRequest({ url }, 302, developerApplicationData)
       expect(res.payload).not.toContain('Geoff')
     })
     it('should redirect to MANAGE_BIODIVERSITY_GAINS if DEVELOPER_APPLICATION_SUBMITTED is true', async () => {

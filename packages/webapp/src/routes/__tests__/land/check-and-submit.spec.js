@@ -1,12 +1,13 @@
 /*
  * CDP Migration
- * Changes: tests are async and use isolateModulesAsync instead of done
+ * Changes: tests are async and use isolateModulesAsync instead of done; renamed
+ *   test helpers to start with expect
  */
 
 import applicationSession from '../../../__mocks__/application-session.js'
 import constants from '../../../utils/constants.js'
 import applicant from '../../../__mocks__/applicant.js'
-import { submitPostRequest } from '../helpers/server.js'
+import { expectPostRequest } from '../helpers/server.js'
 import application from '../../../__mock-data__/test-application.js'
 import * as taskListUtil from '../../../journey-validation/task-list-generator.js'
 import checkAndSubmit from '../../../routes/land/check-and-submit.js'
@@ -229,7 +230,7 @@ describe(url, () => {
       delete sessionData['written-authorisation-location']
       delete sessionData['written-authorisation-file-size']
       delete sessionData['written-authorisation-file-type']
-      await submitPostRequest(postOptions, 302, sessionData)
+      await expectPostRequest(postOptions, 302, sessionData)
     })
 
     it('Should fail if agent and no written authorisation is provided', async () => {
@@ -237,7 +238,7 @@ describe(url, () => {
       delete sessionData['written-authorisation-location']
       delete sessionData['written-authorisation-file-size']
       delete sessionData['written-authorisation-file-type']
-      await submitPostRequest(postOptions, 500, sessionData)
+      await expectPostRequest(postOptions, 500, sessionData)
     })
 
     it('Should display an error message if user has not confirmed reading terms and conditions', async () => {

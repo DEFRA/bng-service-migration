@@ -1,9 +1,10 @@
 /*
  * CDP Migration
- * Changes: duplicate first name test now tests the last name
+ * Changes: duplicate first name test now tests the last name; renamed test
+ *   helpers to start with expect
  */
 
-import { submitGetRequest, submitPostRequest } from '../helpers/server.js'
+import { expectGetRequest, expectPostRequest } from '../helpers/server.js'
 import constants from '../../../utils/constants.js'
 import { SessionMap } from '../../../utils/sessionMap.js'
 
@@ -46,17 +47,17 @@ describe(url, () => {
 
   describe('GET', () => {
     it(`should render the ${url.substring(1)} view`, async () => {
-      const response = await submitGetRequest({ url })
+      const response = await expectGetRequest({ url })
       expect(response.statusCode).toBe(200)
     })
     it('should return an error for empty id in query string', async () => {
       const queryUrl = url + '?id='
-      const response = await submitGetRequest({ url: queryUrl }, 400)
+      const response = await expectGetRequest({ url: queryUrl }, 400)
       expect(response.statusCode).toBe(400)
     })
     it('should return an error for invalid id in query string', async () => {
       const queryUrl = url + '?id=$'
-      const response = await submitGetRequest({ url: queryUrl }, 400)
+      const response = await expectGetRequest({ url: queryUrl }, 400)
       expect(response.statusCode).toBe(400)
     })
     it(`should render the ${url.substring(1)} view with landowner individuals that user wants to change`, async () => {
@@ -99,12 +100,12 @@ describe(url, () => {
 
     it('should return an error for empty id in query string', async () => {
       const queryUrl = url + '?id='
-      const response = await submitPostRequest({ url: queryUrl }, 400)
+      const response = await expectPostRequest({ url: queryUrl }, 400)
       expect(response.statusCode).toBe(400)
     })
     it('should return an error for invalid id in query string', async () => {
       const queryUrl = url + '?id=$'
-      const response = await submitPostRequest({ url: queryUrl }, 400)
+      const response = await expectPostRequest({ url: queryUrl }, 400)
       expect(response.statusCode).toBe(400)
     })
 

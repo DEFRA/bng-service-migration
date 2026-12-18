@@ -1,10 +1,11 @@
 /*
  * CDP Migration
- * Changes: removed a space from the end of a test name
+ * Changes: removed a space from the end of a test name; renamed test helpers to
+ *   start with expect
  */
 
 import constants from '../../../utils/constants.js'
-import { submitGetRequest, submitPostRequest } from '../helpers/server.js'
+import { expectGetRequest, expectPostRequest } from '../helpers/server.js'
 import * as azureStorage from '../../../utils/azure-storage.js'
 const url = constants.routes.DEVELOPER_CHECK_PLANNING_DECISION_NOTICE_FILE
 jest.mock('../../../utils/azure-storage.js')
@@ -12,7 +13,7 @@ jest.mock('../../../utils/azure-storage.js')
 describe(url, () => {
   describe('GET', () => {
     it(`should render the ${url.substring(1)} view`, async () => {
-      await submitGetRequest({ url })
+      await expectGetRequest({ url })
     })
   })
 
@@ -28,20 +29,20 @@ describe(url, () => {
     })
     it('should allow confirmation that the correct planning decision document file has been uploaded', async () => {
       postOptions.payload.checkPlanningDecisionNotice = 'yes'
-      const response = await submitPostRequest(postOptions, 302, sessionData)
+      const response = await expectPostRequest(postOptions, 302, sessionData)
       expect(response.headers.location).toBe(constants.routes.DEVELOPER_TASKLIST)
     })
 
     it('should allow an alternative planning decision document file to be uploaded', async () => {
       const spy = jest.spyOn(azureStorage, 'deleteBlobFromContainers')
       postOptions.payload.checkPlanningDecisionNotice = 'no'
-      const response = await submitPostRequest(postOptions, 302, sessionData)
+      const response = await expectPostRequest(postOptions, 302, sessionData)
       expect(response.headers.location).toBe(constants.routes.DEVELOPER_UPLOAD_PLANNING_DECISION_NOTICE)
       expect(spy).toHaveBeenCalledTimes(1)
     })
 
     it('should detect an invalid response from user', async () => {
-      const response = await submitPostRequest(postOptions, 200, sessionData)
+      const response = await expectPostRequest(postOptions, 200, sessionData)
       expect(response.payload).toContain('Select yes if this is the correct file')
     })
   })

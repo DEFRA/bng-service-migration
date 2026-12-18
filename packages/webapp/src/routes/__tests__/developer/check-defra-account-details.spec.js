@@ -1,4 +1,9 @@
-import { submitGetRequest, submitPostRequest } from '../helpers/server.js'
+/*
+ * CDP Migration
+ * Changes: renamed test helpers to start with expect
+ */
+
+import { expectGetRequest, expectPostRequest } from '../helpers/server.js'
 import constants from '../../../utils/constants.js'
 
 const url = constants.routes.DEVELOPER_CHECK_DEFRA_ACCOUNT_DETAILS
@@ -6,7 +11,7 @@ const url = constants.routes.DEVELOPER_CHECK_DEFRA_ACCOUNT_DETAILS
 describe(url, () => {
   describe('GET', () => {
     it(`should render the ${url.substring(1)} view`, async () => {
-      await submitGetRequest({ url })
+      await expectGetRequest({ url })
     })
   })
   describe('POST', () => {
@@ -21,7 +26,7 @@ describe(url, () => {
       postOptions.payload.defraAccountDetailsConfirmed = 'true'
       const sessionData = {}
       sessionData[constants.redisKeys.DEVELOPER_IS_AGENT] = constants.APPLICANT_IS_AGENT.YES
-      const res = await submitPostRequest(postOptions, 302, sessionData)
+      const res = await expectPostRequest(postOptions, 302, sessionData)
       expect(res.headers.location).toEqual(constants.routes.DEVELOPER_LANDOWNER_OR_LEASEHOLDER)
     })
     it('Should continue the journey when a landowner or leaseholder represents themselves and Defra account details are confirmed', async () => {
@@ -46,7 +51,7 @@ describe(url, () => {
       const sessionData = {}
       sessionData[constants.redisKeys.DEVELOPER_IS_AGENT] = constants.APPLICANT_IS_AGENT.NO
       sessionData[constants.redisKeys.DEVELOPER_LANDOWNER_OR_LEASEHOLDER] = constants.DEVELOPER_IS_LANDOWNER_OR_LEASEHOLDER.YES
-      const res = await submitPostRequest(postOptions, 302, sessionData)
+      const res = await expectPostRequest(postOptions, 302, sessionData)
       expect(res.headers.location).toEqual(constants.routes.DEVELOPER_TASKLIST)
     })
     it('Should continue the journey for a non-relevant person when Defra account details are confirmed', async () => {
@@ -71,11 +76,11 @@ describe(url, () => {
       const sessionData = {}
       sessionData[constants.redisKeys.DEVELOPER_IS_AGENT] = constants.APPLICANT_IS_AGENT.NO
       sessionData[constants.redisKeys.DEVELOPER_LANDOWNER_OR_LEASEHOLDER] = constants.DEVELOPER_IS_LANDOWNER_OR_LEASEHOLDER.NO
-      const res = await submitPostRequest(postOptions, 302, sessionData)
+      const res = await expectPostRequest(postOptions, 302, sessionData)
       expect(res.headers.location).toEqual(constants.routes.DEVELOPER_UPLOAD_CONSENT_TO_ALLOCATE_GAINS)
     })
     it('Should stop the journey when Defra account details are unconfirmed', async () => {
-      const res = await submitPostRequest(postOptions, 200)
+      const res = await expectPostRequest(postOptions, 200)
       expect(res.payload).toContain('There is a problem')
       expect(res.payload).toContain('Check box to confirm your Defra account details are up to date')
     })
@@ -85,7 +90,7 @@ describe(url, () => {
       sessionData[constants.redisKeys.DEVELOPER_IS_AGENT] = constants.APPLICANT_IS_AGENT.NO
       sessionData[constants.redisKeys.DEVELOPER_LANDOWNER_OR_LEASEHOLDER] = constants.DEVELOPER_IS_LANDOWNER_OR_LEASEHOLDER.YES
       sessionData[constants.redisKeys.CHECK_AND_SUBMIT_JOURNEY_ROUTE] = '/check-and-submit'
-      const res = await submitPostRequest(postOptions, 302, sessionData)
+      const res = await expectPostRequest(postOptions, 302, sessionData)
       expect(res.headers.location).toEqual('/check-and-submit')
     })
   })

@@ -1,9 +1,10 @@
 /*
  * CDP Migration
- * Changes: tests are async and use isolateModulesAsync instead of done
+ * Changes: tests are async and use isolateModulesAsync instead of done; renamed
+ *   test helpers to start with expect
  */
 
-import { uploadFile } from '../helpers/server.js'
+import { expectFileUpload } from '../helpers/server.js'
 import { recreateContainers } from '@defra/bng-azure-storage-test-utils'
 import { uploadTestConfig } from './upload-config.json.js'
 import constants from '../../../utils/constants.js'
@@ -26,7 +27,7 @@ describe('Upload controller tests with azure storage mocked', () => {
             }
           })
 
-          const res = await uploadFile(config)
+          const res = await expectFileUpload(config)
           expect(res.payload).toContain('There is a problem')
           expect(res.payload).toContain(constants.uploadErrors.threatDetected)
         })
@@ -41,7 +42,7 @@ describe('Upload controller tests with azure storage mocked', () => {
             }
           })
 
-          const res = await uploadFile(config)
+          const res = await expectFileUpload(config)
           expect(res.payload).toContain('There is a problem')
           expect(res.payload).toContain(constants.uploadErrors.malwareScanFailed)
         })
@@ -53,7 +54,7 @@ describe('Upload controller tests with azure storage mocked', () => {
             return {}
           })
 
-          const res = await uploadFile(config)
+          const res = await expectFileUpload(config)
           expect(res.payload).toContain('There is a problem')
           expect(res.payload).toContain(constants.uploadErrors.malwareScanFailed)
         })
@@ -65,7 +66,7 @@ describe('Upload controller tests with azure storage mocked', () => {
             throw new Error('unit test error')
           })
 
-          const res = await uploadFile(config)
+          const res = await expectFileUpload(config)
           expect(res.payload).toContain('There is a problem')
           expect(res.payload).toContain(constants.uploadErrors.uploadFailure)
         })

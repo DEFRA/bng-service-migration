@@ -1,10 +1,10 @@
 /*
  * CDP Migration
  * Changes: tests are async and use isolateModulesAsync instead of done; one GET
- *   describe instead of six
+ *   describe instead of six; renamed test helpers to start with expect
  */
 
-import { submitGetRequest } from '../helpers/server.js'
+import { expectGetRequest } from '../helpers/server.js'
 import constants from '../../../utils/constants.js'
 import checkApplicantInfoDetails from '../../land/check-applicant-information.js'
 
@@ -49,7 +49,7 @@ describe(url, () => {
 
   describe('GET', () => {
     it(`should render the ${url.substring(1)} view`, async () => {
-      await submitGetRequest({ url })
+      await expectGetRequest({ url })
     })
 
     it(`should render the ${url.substring(1)} view for non-agent individual landowner with UK address`, async () => {

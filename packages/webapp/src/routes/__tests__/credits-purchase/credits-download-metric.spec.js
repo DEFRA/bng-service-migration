@@ -1,10 +1,11 @@
 /*
  * CDP Migration
- * Changes: removed a repeated 'it' from the start of a test name
+ * Changes: removed a repeated 'it' from the start of a test name; renamed test
+ *   helpers to start with expect
  */
 
 import creditsPurchaseConstants from '../../../utils/credits-purchase-constants.js'
-import { submitGetRequest } from '../helpers/server.js'
+import { expectGetRequest } from '../helpers/server.js'
 import { promises as fs } from 'fs'
 
 const url = creditsPurchaseConstants.routes.CREDITS_PURCHASE_DOWNLOAD_METRIC_FILE
@@ -30,7 +31,7 @@ describe(url, () => {
         return 'metric-file.xlsx'
       })
 
-      await submitGetRequest({ url })
+      await expectGetRequest({ url })
     })
   })
 })

@@ -46,7 +46,21 @@ export default [
       'jest/no-disabled-tests': 'error',
       'jest/no-done-callback': 'error',
       // Most describe names are route constants, which the rule can't tell are strings
-      'jest/valid-title': ['error', { ignoreTypeOfDescribeName: true }]
+      'jest/valid-title': ['error', { ignoreTypeOfDescribeName: true }],
+      // Test helpers that call expect themselves, which the rule can't see. Listed by
+      // name: a pattern such as expect* would also count calls like expectedResult.toString()
+      'jest/expect-expect': ['error', {
+        assertFunctionNames: [
+          'expect',
+          'expectGetRequest',
+          'expectPostRequest',
+          'expectFileUpload',
+          'expectMetricFileProcessed',
+          'expectDeveloperMetricFileProcessed',
+          'expectCreditsMetricFileProcessed',
+          'expectPurchaseOrderAccepted'
+        ]
+      }]
     }
   }
 ]

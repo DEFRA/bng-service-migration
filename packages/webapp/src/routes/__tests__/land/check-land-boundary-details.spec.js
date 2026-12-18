@@ -1,10 +1,11 @@
 /*
  * CDP Migration
- * Changes: tests are async and use isolateModulesAsync instead of done
+ * Changes: tests are async and use isolateModulesAsync instead of done; renamed
+ *   test helpers to start with expect
  */
 
 import constants from '../../../utils/constants.js'
-import { submitGetRequest } from '../helpers/server.js'
+import { expectGetRequest } from '../helpers/server.js'
 
 const url = constants.routes.CHECK_LAND_BOUNDARY_DETAILS
 const combinedCaseUrl = constants.reusedRoutes.COMBINED_CASE_CHECK_LAND_BOUNDARY_DETAILS
@@ -12,11 +13,11 @@ const combinedCaseUrl = constants.reusedRoutes.COMBINED_CASE_CHECK_LAND_BOUNDARY
 describe(url, () => {
   describe('GET', () => {
     it(`should render the ${url.substring(1)} view`, async () => {
-      const res = await submitGetRequest({ url }, 200)
+      const res = await expectGetRequest({ url }, 200)
       expect(res.payload).not.toContain('File type')
     })
     it(`should render the ${combinedCaseUrl.substring(1)} view`, async () => {
-      const res = await submitGetRequest({ url: combinedCaseUrl }, 200)
+      const res = await expectGetRequest({ url: combinedCaseUrl }, 200)
       expect(res.payload).not.toContain('File type')
     })
   })

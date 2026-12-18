@@ -1,11 +1,12 @@
 /*
  * CDP Migration
  * Changes: tests are async and use isolateModulesAsync instead of done; removed
- *   a space from the end of a test name
+ *   a space from the end of a test name; renamed test helpers to start with
+ *   expect
  */
 
 import constants from '../../../utils/constants.js'
-import { submitGetRequest, submitPostRequest } from '../helpers/server.js'
+import { expectGetRequest, expectPostRequest } from '../helpers/server.js'
 
 const url = '/developer/check-metric-file'
 const mockDataPath = 'packages/webapp/src/__mock-data__/uploads/metric-file'
@@ -35,7 +36,7 @@ describe(url, () => {
     it('should redirect to the landowner journey task list if a landowner journey is in progress', async () => {
       const redisMap = new Map()
       redisMap.set(constants.redisKeys.APPLICATION_TYPE, constants.applicationTypes.REGISTRATION)
-      const response = await submitGetRequest({ url }, 302, Object.fromEntries(redisMap))
+      const response = await expectGetRequest({ url }, 302, Object.fromEntries(redisMap))
       expect(response.headers.location).toEqual(constants.routes.REGISTER_LAND_TASK_LIST)
     })
 
@@ -96,11 +97,11 @@ describe(url, () => {
 
     it('should allow confirmation that the correct metric file has been uploaded', async () => {
       postOptions.payload.checkUploadMetric = constants.confirmLandBoundaryOptions.YES
-      await submitPostRequest(postOptions)
+      await expectPostRequest(postOptions)
     })
     it('should detect an invalid response from user', async () => {
       postOptions.payload.checkUploadMetric = 'invalid'
-      await submitPostRequest(postOptions, 500)
+      await expectPostRequest(postOptions, 500)
     })
   })
 })

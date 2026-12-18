@@ -1,9 +1,10 @@
 /*
  * CDP Migration
- * Changes: tests are async and use isolateModulesAsync instead of done
+ * Changes: tests are async and use isolateModulesAsync instead of done; renamed
+ *   test helpers to start with expect
  */
 
-import { submitGetRequest } from '../helpers/server.js'
+import { expectGetRequest } from '../helpers/server.js'
 import constants from '../../../utils/constants.js'
 const url = `${constants.routes.DEVELOPER_CONTINUE_DEVELOPMENT_PROJECT}/mock-application-reference`
 
@@ -21,7 +22,7 @@ describe(url, () => {
             key: 'value'
           }
         })
-        const response = await submitGetRequest({ url }, 302, {}, { expectedNumberOfPostJsonCalls: 1 })
+        const response = await expectGetRequest({ url }, 302, {}, { expectedNumberOfPostJsonCalls: 1 })
         expect(response.headers.location).toEqual(constants.routes.DEVELOPER_TASKLIST)
       })
     })
@@ -33,7 +34,7 @@ describe(url, () => {
         http.postJson = jest.fn().mockImplementation(() => {
           return {}
         })
-        await submitGetRequest({ url }, 400, null, { expectedNumberOfPostJsonCalls: 1 })
+        await expectGetRequest({ url }, 400, null, { expectedNumberOfPostJsonCalls: 1 })
       })
     })
     it('should return a HTTP 400 status code if the URL does not include a development project application reference', async () => {
@@ -44,7 +45,7 @@ describe(url, () => {
         http.postJson = jest.fn().mockImplementation(() => {
           return {}
         })
-        await submitGetRequest({ url: url.substring(0, url.lastIndexOf('/') + 1) }, 400)
+        await expectGetRequest({ url: url.substring(0, url.lastIndexOf('/') + 1) }, 400)
       })
     })
     it('should return a HTTP 400 status code if application returned but organisation doesn\'t match current login', async () => {
@@ -57,7 +58,7 @@ describe(url, () => {
             'organisation-id': 'random-org-id'
           }
         })
-        await submitGetRequest({ url }, 400, null, { expectedNumberOfPostJsonCalls: 1 })
+        await expectGetRequest({ url }, 400, null, { expectedNumberOfPostJsonCalls: 1 })
       })
     })
   })
