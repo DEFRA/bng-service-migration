@@ -22,7 +22,7 @@
     "start": "node ./src/index.js",
     "start:dev": "nodemon -e js,html ./src/index.js",
     "test": "echo \"Error: run tests from root\" && exit 1",
-    "lint": "standard",
+    "lint": "eslint .",
     "docker:build": "docker build . -t webapp",
     "docker:start": "docker run --name webapp -p 3000:3000 -d webapp",
     "docker:stop": "docker kill webapp && docker rm webapp"

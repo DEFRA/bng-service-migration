@@ -1,3 +1,7 @@
+/*
+ * CDP Migration
+ * Changes: removed stray commas
+ */
 process.env.AZURE_STORAGE_ACCOUNT='devstoreaccount1'
 process.env.AZURE_STORAGE_ACCESS_KEY='Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw=='
 process.env.AZURE_BLOB_SERVICE_URL='http://127.0.0.1:10000/devstoreaccount1'
@@ -8,7 +12,7 @@ process.env.POSTGRES_PASSWORD='postgres'
 process.env.POSTGRES_DATABASE='bng'
 process.env.POSTGRES_PORT='5433'
 process.env.POSTGRES_SSL_MODE=''
-process.env['AzureWebJobs.ClearApplicationSession.Disabled']='true',
+process.env['AzureWebJobs.ClearApplicationSession.Disabled']='true'
 process.env['AzureWebJobs.SendExpiringApplicationSessionNotification.Disabled']='true'
-process.env["AzureWebJobs.SendSavedApplicationSessionNotification.Disabled"]="true",
+process.env["AzureWebJobs.SendSavedApplicationSessionNotification.Disabled"]="true"
 process.env["AzureWebJobs.WarnOfExpringApplicationSessions.Disabled"]="true"

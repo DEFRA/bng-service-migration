@@ -10,7 +10,7 @@
   "engine-strict": true,
   "scripts": {
     "local:install": "bin/init-local-settings-if-needed.sh",
-    "lint": "standard",
+    "lint": "eslint .",
     "test": "npm run lint",
     "start": "func start"
   },
