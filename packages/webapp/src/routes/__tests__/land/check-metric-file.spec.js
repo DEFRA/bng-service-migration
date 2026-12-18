@@ -1,3 +1,8 @@
+/*
+ * CDP Migration
+ * Changes: tests are async and use isolateModulesAsync instead of done
+ */
+
 import Session from '../../../__mocks__/session.js'
 import constants from '../../../utils/constants.js'
 import { submitGetRequest, submitPostRequest } from '../helpers/server.js'
@@ -76,34 +81,29 @@ describe(url, () => {
       await submitPostRequest(postOptions, 500, sessionData)
     })
 
-    it('Ensure page uses referrer if is set on post', done => {
-      jest.isolateModules(async () => {
-        try {
-          const postHandler = checkMetricFile[1].handler
-          const session = new Session()
-          session.set(constants.redisKeys.REFERER, '/land/check-and-submit')
-          session.set(constants.redisKeys.APPLICATION_TYPE, constants.applicationTypes.REGISTRATION)
-          const payload = {
-            checkUploadMetric: 'yes'
-          }
-          let viewArgs = ''
-          let redirectArgs = ''
-          const h = {
-            view: (...args) => {
-              viewArgs = args
-            },
-            redirect: (...args) => {
-              redirectArgs = args
-            }
-          }
-
-          await postHandler({ payload, yar: session, path: checkMetricFile[1].path }, h)
-          expect(viewArgs).toEqual('')
-          expect(redirectArgs[0]).toEqual('/land/check-and-submit')
-          done()
-        } catch (err) {
-          done(err)
+    it('Ensure page uses referrer if is set on post', async () => {
+      await jest.isolateModulesAsync(async () => {
+        const postHandler = checkMetricFile[1].handler
+        const session = new Session()
+        session.set(constants.redisKeys.REFERER, '/land/check-and-submit')
+        session.set(constants.redisKeys.APPLICATION_TYPE, constants.applicationTypes.REGISTRATION)
+        const payload = {
+          checkUploadMetric: 'yes'
         }
+        let viewArgs = ''
+        let redirectArgs = ''
+        const h = {
+          view: (...args) => {
+            viewArgs = args
+          },
+          redirect: (...args) => {
+            redirectArgs = args
+          }
+        }
+
+        await postHandler({ payload, yar: session, path: checkMetricFile[1].path }, h)
+        expect(viewArgs).toEqual('')
+        expect(redirectArgs[0]).toEqual('/land/check-and-submit')
       })
     })
   })

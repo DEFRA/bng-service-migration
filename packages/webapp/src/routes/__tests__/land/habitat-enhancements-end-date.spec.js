@@ -1,3 +1,8 @@
+/*
+ * CDP Migration
+ * Changes: tests are async and use isolateModulesAsync instead of done
+ */
+
 import Session from '../../../__mocks__/session.js'
 import { submitGetRequest, submitPostRequest } from '../helpers/server.js'
 import constants from '../../../utils/constants.js'
@@ -144,37 +149,32 @@ describe(url, () => {
       expect(response.payload).toContain('There is a problem')
       expect(response.payload).toContain('Select yes if the requirement to create and maintain habitat enhancements has an end date')
     })
-    it('Ensure page uses referrer if is set on post', done => {
-      jest.isolateModules(async () => {
-        try {
-          const postHandler = habitatEnhancementsEndDate[1].handler
-          const session = new Session()
-          session.set(constants.redisKeys.REFERER, '/land/check-and-submit')
-          session.set(constants.redisKeys.APPLICATION_TYPE, constants.applicationTypes.REGISTRATION)
-          const payload = {
-            'habitatEnhancementsEndDate-day': '01',
-            'habitatEnhancementsEndDate-month': '12',
-            'habitatEnhancementsEndDate-year': '2022',
-            habitatEnhancementsEndDateOption: 'yes'
-          }
-          let viewArgs = ''
-          let redirectArgs = ''
-          const h = {
-            view: (...args) => {
-              viewArgs = args
-            },
-            redirect: (...args) => {
-              redirectArgs = args
-            }
-          }
-
-          await postHandler({ payload, yar: session, path: habitatEnhancementsEndDate[1].path }, h)
-          expect(viewArgs).toEqual('')
-          expect(redirectArgs[0]).toEqual(constants.routes.CHECK_AND_SUBMIT)
-          done()
-        } catch (err) {
-          done(err)
+    it('Ensure page uses referrer if is set on post', async () => {
+      await jest.isolateModulesAsync(async () => {
+        const postHandler = habitatEnhancementsEndDate[1].handler
+        const session = new Session()
+        session.set(constants.redisKeys.REFERER, '/land/check-and-submit')
+        session.set(constants.redisKeys.APPLICATION_TYPE, constants.applicationTypes.REGISTRATION)
+        const payload = {
+          'habitatEnhancementsEndDate-day': '01',
+          'habitatEnhancementsEndDate-month': '12',
+          'habitatEnhancementsEndDate-year': '2022',
+          habitatEnhancementsEndDateOption: 'yes'
         }
+        let viewArgs = ''
+        let redirectArgs = ''
+        const h = {
+          view: (...args) => {
+            viewArgs = args
+          },
+          redirect: (...args) => {
+            redirectArgs = args
+          }
+        }
+
+        await postHandler({ payload, yar: session, path: habitatEnhancementsEndDate[1].path }, h)
+        expect(viewArgs).toEqual('')
+        expect(redirectArgs[0]).toEqual(constants.routes.CHECK_AND_SUBMIT)
       })
     })
   })

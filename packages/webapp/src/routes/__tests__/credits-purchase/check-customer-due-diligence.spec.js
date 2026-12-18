@@ -1,3 +1,8 @@
+/*
+ * CDP Migration
+ * Changes: tests are async and use isolateModulesAsync instead of done
+ */
+
 import { submitGetRequest } from '../helpers/server.js'
 import setCreditsApplicationSession from '../../../__mocks__/credits-application-session.js'
 import applicant from '../../../__mocks__/applicant.js'
@@ -29,39 +34,34 @@ describe(url, () => {
   })
 
   describe('POST', () => {
-    it('should continue to task list', done => {
-      jest.isolateModules(async () => {
-        try {
-          const session = setCreditsApplicationSession()
-          const postHandler = checkYourAnswers[1].handler
+    it('should continue to task list', async () => {
+      await jest.isolateModulesAsync(async () => {
+        const session = setCreditsApplicationSession()
+        const postHandler = checkYourAnswers[1].handler
 
-          jest.resetAllMocks()
-          jest.mock('../../../utils/http.js')
-          const http = require('../../../utils/http.js')
-          http.postJson = jest.fn().mockImplementation(() => {
-            return {
-              applicationReference: 'test-reference'
-            }
-          })
-
-          let viewArgs = ''
-          let redirectArgs = ''
-          const h = {
-            view: (...args) => {
-              viewArgs = args
-            },
-            redirect: (...args) => {
-              redirectArgs = args
-            }
+        jest.resetAllMocks()
+        jest.mock('../../../utils/http.js')
+        const http = require('../../../utils/http.js')
+        http.postJson = jest.fn().mockImplementation(() => {
+          return {
+            applicationReference: 'test-reference'
           }
+        })
 
-          await postHandler({ yar: session, auth }, h)
-          expect(viewArgs).toEqual('')
-          expect(redirectArgs).toEqual([creditsPurchaseConstants.routes.CREDITS_PURCHASE_TASK_LIST])
-          done()
-        } catch (err) {
-          done(err)
+        let viewArgs = ''
+        let redirectArgs = ''
+        const h = {
+          view: (...args) => {
+            viewArgs = args
+          },
+          redirect: (...args) => {
+            redirectArgs = args
+          }
         }
+
+        await postHandler({ yar: session, auth }, h)
+        expect(viewArgs).toEqual('')
+        expect(redirectArgs).toEqual([creditsPurchaseConstants.routes.CREDITS_PURCHASE_TASK_LIST])
       })
     })
   })

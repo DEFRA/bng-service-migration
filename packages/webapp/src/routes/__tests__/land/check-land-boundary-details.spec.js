@@ -1,3 +1,8 @@
+/*
+ * CDP Migration
+ * Changes: tests are async and use isolateModulesAsync instead of done
+ */
+
 import constants from '../../../utils/constants.js'
 import { submitGetRequest } from '../helpers/server.js'
 
@@ -16,28 +21,23 @@ describe(url, () => {
     })
   })
   describe('POST', () => {
-    it('should flow to register task list', done => {
-      jest.isolateModules(async () => {
-        try {
-          let viewResult
-          const redisMap = new Map()
-          redisMap.set(constants.redisKeys.APPLICATION_TYPE, constants.applicationTypes.REGISTRATION)
-          const checkLandBoundary = require('../../land/check-land-boundary-details')
-          const request = {
-            yar: redisMap,
-            path: checkLandBoundary.default[1].path
-          }
-          const h = {
-            redirect: (view, context) => {
-              viewResult = view
-            }
-          }
-          await checkLandBoundary.default[1].handler(request, h)
-          expect(viewResult).toBe(constants.routes.REGISTER_LAND_TASK_LIST)
-          done()
-        } catch (err) {
-          done(err)
+    it('should flow to register task list', async () => {
+      await jest.isolateModulesAsync(async () => {
+        let viewResult
+        const redisMap = new Map()
+        redisMap.set(constants.redisKeys.APPLICATION_TYPE, constants.applicationTypes.REGISTRATION)
+        const checkLandBoundary = require('../../land/check-land-boundary-details')
+        const request = {
+          yar: redisMap,
+          path: checkLandBoundary.default[1].path
         }
+        const h = {
+          redirect: (view, context) => {
+            viewResult = view
+          }
+        }
+        await checkLandBoundary.default[1].handler(request, h)
+        expect(viewResult).toBe(constants.routes.REGISTER_LAND_TASK_LIST)
       })
     })
   })

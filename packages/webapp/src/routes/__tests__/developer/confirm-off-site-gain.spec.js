@@ -1,3 +1,8 @@
+/*
+ * CDP Migration
+ * Changes: tests are async and use isolateModulesAsync instead of done
+ */
+
 import constants from '../../../utils/constants.js'
 
 const url = '/' + constants.routes.DEVELOPER_CONFIRM_OFF_SITE_GAIN
@@ -177,80 +182,65 @@ describe(url, () => {
       redisMap = new Map()
     })
 
-    it('should redirect to task list page', (done) => {
-      jest.isolateModules(async () => {
-        try {
-          let viewResult
-          const confirmOffsiteGainOptions = require('../../developer/confirm-off-site-gain.js')
-          const request = {
-            yar: redisMap
-          }
-          const h = {
-            redirect: (view) => {
-              viewResult = view
-            },
-            view: (view) => {
-              viewResult = view
-            }
-          }
-          await confirmOffsiteGainOptions.default[1].handler(request, h)
-          expect(viewResult).toEqual('/developer/tasklist')
-          done()
-        } catch (err) {
-          done(err)
+    it('should redirect to task list page', async () => {
+      await jest.isolateModulesAsync(async () => {
+        let viewResult
+        const confirmOffsiteGainOptions = require('../../developer/confirm-off-site-gain.js')
+        const request = {
+          yar: redisMap
         }
+        const h = {
+          redirect: (view) => {
+            viewResult = view
+          },
+          view: (view) => {
+            viewResult = view
+          }
+        }
+        await confirmOffsiteGainOptions.default[1].handler(request, h)
+        expect(viewResult).toEqual('/developer/tasklist')
       })
     })
-    it('should redirect to the referer if it is set', (done) => {
-      jest.isolateModules(async () => {
-        try {
-          let viewResult
-          const confirmOffsiteGainOptions = require('../../developer/confirm-off-site-gain.js')
-          const request = {
-            yar: redisMap
-          }
-          const referer = 'some-referer'
-          redisMap.set(constants.redisKeys.REFERER, referer)
-          const h = {
-            redirect: (view) => {
-              viewResult = view
-            },
-            view: (view) => {
-              viewResult = view
-            }
-          }
-          await confirmOffsiteGainOptions.default[1].handler(request, h)
-          expect(viewResult).toEqual(referer)
-          done()
-        } catch (err) {
-          done(err)
+    it('should redirect to the referer if it is set', async () => {
+      await jest.isolateModulesAsync(async () => {
+        let viewResult
+        const confirmOffsiteGainOptions = require('../../developer/confirm-off-site-gain.js')
+        const request = {
+          yar: redisMap
         }
+        const referer = 'some-referer'
+        redisMap.set(constants.redisKeys.REFERER, referer)
+        const h = {
+          redirect: (view) => {
+            viewResult = view
+          },
+          view: (view) => {
+            viewResult = view
+          }
+        }
+        await confirmOffsiteGainOptions.default[1].handler(request, h)
+        expect(viewResult).toEqual(referer)
       })
     })
-    it('should redirect to the journey entry point if referer is not set', (done) => {
-      jest.isolateModules(async () => {
-        try {
-          let viewResult
-          const confirmOffsiteGainOptions = require('../../developer/confirm-off-site-gain.js')
-          const request = {
-            yar: redisMap
-          }
-          const journeyEntryPoint = 'some-journey-entry-point'
-          redisMap.set(constants.redisKeys.CHECK_AND_SUBMIT_JOURNEY_ROUTE, journeyEntryPoint)
-          const h = {
-            redirect: (view) => {
-              viewResult = view
-            },
-            view: (view) => {
-              viewResult = view
-            }
-          }
-          await confirmOffsiteGainOptions.default[1].handler(request, h)
-          expect(viewResult).toEqual(journeyEntryPoint)
-          done()
-        } catch (err) {
-          done(err)
+    it('should redirect to the journey entry point if referer is not set', async () => {
+      await jest.isolateModulesAsync(async () => {
+        let viewResult
+        const confirmOffsiteGainOptions = require('../../developer/confirm-off-site-gain.js')
+        const request = {
+          yar: redisMap
         }
+        const journeyEntryPoint = 'some-journey-entry-point'
+        redisMap.set(constants.redisKeys.CHECK_AND_SUBMIT_JOURNEY_ROUTE, journeyEntryPoint)
+        const h = {
+          redirect: (view) => {
+            viewResult = view
+          },
+          view: (view) => {
+            viewResult = view
+          }
+        }
+        await confirmOffsiteGainOptions.default[1].handler(request, h)
+        expect(viewResult).toEqual(journeyEntryPoint)
       })
     })
   })

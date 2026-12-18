@@ -1,3 +1,8 @@
+/*
+ * CDP Migration
+ * Changes: tests are async and use isolateModulesAsync instead of done
+ */
+
 import { submitGetRequest, submitPostRequest } from '../helpers/server.js'
 import credisPurchaseOrder from '../../credits-purchase/check-purchase-order.js'
 import Session from '../../../__mocks__/session.js'
@@ -22,10 +27,10 @@ describe(url, () => {
       }
     })
 
-    it('should store option value if any option is selected', done => {
+    it('should store option value if any option is selected', async () => {
       const purchaseOrderNumber = 'Test123'
       const payload = { purchaseOrderUsed: 'yes', purchaseOrderNumber }
-      processCreditsPurchaseOrder(payload, done)
+      await processCreditsPurchaseOrder(payload)
     })
 
     it('should display an error if no one option is selected', async () => {
@@ -40,33 +45,28 @@ describe(url, () => {
       expect(res.payload).toContain('Enter a purchase order number')
     })
 
-    it('should navigate to next page if option `No` is selected', done => {
+    it('should navigate to next page if option `No` is selected', async () => {
       const payload = { purchaseOrderUsed: 'no', purchaseOrderNumber: undefined }
-      processCreditsPurchaseOrder(payload, done)
+      await processCreditsPurchaseOrder(payload)
     })
   })
 })
 
-const processCreditsPurchaseOrder = (payload, done) => jest.isolateModules(async () => {
-  try {
-    const session = new Session()
-    session.set(creditsPurchaseConstants.redisKeys.CREDITS_PURCHASE_PURCHASE_ORDER_NUMBER, payload.purchaseOrderNumber)
-    let viewArgs = ''
-    let redirectArgs = ''
-    const h = {
-      view: (...args) => {
-        viewArgs = args
-      },
-      redirect: (...args) => {
-        redirectArgs = args
-      }
+const processCreditsPurchaseOrder = payload => jest.isolateModulesAsync(async () => {
+  const session = new Session()
+  session.set(creditsPurchaseConstants.redisKeys.CREDITS_PURCHASE_PURCHASE_ORDER_NUMBER, payload.purchaseOrderNumber)
+  let viewArgs = ''
+  let redirectArgs = ''
+  const h = {
+    view: (...args) => {
+      viewArgs = args
+    },
+    redirect: (...args) => {
+      redirectArgs = args
     }
-
-    await postHandler({ payload, yar: session }, h)
-    expect(viewArgs).toEqual('')
-    expect(redirectArgs[0]).toEqual(creditsPurchaseConstants.routes.CREDITS_PURCHASE_TASK_LIST)
-    done()
-  } catch (err) {
-    done(err)
   }
+
+  await postHandler({ payload, yar: session }, h)
+  expect(viewArgs).toEqual('')
+  expect(redirectArgs[0]).toEqual(creditsPurchaseConstants.routes.CREDITS_PURCHASE_TASK_LIST)
 })

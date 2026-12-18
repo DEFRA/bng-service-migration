@@ -1,3 +1,8 @@
+/*
+ * CDP Migration
+ * Changes: tests are async and use isolateModulesAsync instead of done
+ */
+
 import { submitGetRequest, submitPostRequest } from '../helpers/server.js'
 import addGridReference from '../../land/add-grid-reference.js'
 import Session from '../../../__mocks__/session.js'
@@ -71,81 +76,71 @@ describe(url, () => {
       expect(res.payload).toContain('There is a problem')
       expect(res.payload).toContain('Grid reference must start with two letters, followed by only numbers and spaces, like SE 170441')
     })
-    it('Ensure page uses referer if is set on post and hectares is present', done => {
-      jest.isolateModules(async () => {
-        try {
-          jest.resetAllMocks()
-          jest.mock('../../../utils/http.js')
-          const http = require('../../../utils/http.js')
-          http.postJson = jest.fn().mockImplementation(() => {
-            return {
-              isPointInEngland: true
-            }
-          })
-          const postHandler = addGridReference[1].handler
-          const session = new Session()
-          session.set(constants.redisKeys.REFERER, constants.routes.CHECK_AND_SUBMIT)
-          session.set(constants.redisKeys.LAND_BOUNDARY_HECTARES, 2)
-          session.set(constants.redisKeys.APPLICATION_TYPE, constants.applicationTypes.REGISTRATION)
-          const payload = {
-            gridReference: 'ST123456'
+    it('Ensure page uses referer if is set on post and hectares is present', async () => {
+      await jest.isolateModulesAsync(async () => {
+        jest.resetAllMocks()
+        jest.mock('../../../utils/http.js')
+        const http = require('../../../utils/http.js')
+        http.postJson = jest.fn().mockImplementation(() => {
+          return {
+            isPointInEngland: true
           }
-          let viewArgs = ''
-          let redirectArgs = ''
-          const h = {
-            view: (...args) => {
-              viewArgs = args
-            },
-            redirect: (...args) => {
-              redirectArgs = args
-            }
-          }
-
-          await postHandler({ payload, yar: session, path: addGridReference[1].path }, h)
-          expect(viewArgs).toEqual('')
-          expect(redirectArgs[0]).toEqual(constants.routes.CHECK_AND_SUBMIT)
-          done()
-        } catch (err) {
-          done(err)
+        })
+        const postHandler = addGridReference[1].handler
+        const session = new Session()
+        session.set(constants.redisKeys.REFERER, constants.routes.CHECK_AND_SUBMIT)
+        session.set(constants.redisKeys.LAND_BOUNDARY_HECTARES, 2)
+        session.set(constants.redisKeys.APPLICATION_TYPE, constants.applicationTypes.REGISTRATION)
+        const payload = {
+          gridReference: 'ST123456'
         }
+        let viewArgs = ''
+        let redirectArgs = ''
+        const h = {
+          view: (...args) => {
+            viewArgs = args
+          },
+          redirect: (...args) => {
+            redirectArgs = args
+          }
+        }
+
+        await postHandler({ payload, yar: session, path: addGridReference[1].path }, h)
+        expect(viewArgs).toEqual('')
+        expect(redirectArgs[0]).toEqual(constants.routes.CHECK_AND_SUBMIT)
       })
     })
-    it('Ensure page doesn\'t use referer if is set on post and grid reference is missing', done => {
-      jest.isolateModules(async () => {
-        try {
-          jest.resetAllMocks()
-          jest.mock('../../../utils/http.js')
-          const http = require('../../../utils/http.js')
-          http.postJson = jest.fn().mockImplementation(() => {
-            return {
-              isPointInEngland: true
-            }
-          })
-          const postHandler = addGridReference[1].handler
-          const session = new Session()
-          session.set(constants.redisKeys.REFERER, constants.routes.CHECK_AND_SUBMIT)
-          session.set(constants.redisKeys.APPLICATION_TYPE, constants.applicationTypes.REGISTRATION)
-          const payload = {
-            gridReference: 'ST123456'
+    it('Ensure page doesn\'t use referer if is set on post and grid reference is missing', async () => {
+      await jest.isolateModulesAsync(async () => {
+        jest.resetAllMocks()
+        jest.mock('../../../utils/http.js')
+        const http = require('../../../utils/http.js')
+        http.postJson = jest.fn().mockImplementation(() => {
+          return {
+            isPointInEngland: true
           }
-          let viewArgs = ''
-          let redirectArgs = ''
-          const h = {
-            view: (...args) => {
-              viewArgs = args
-            },
-            redirect: (...args) => {
-              redirectArgs = args
-            }
-          }
-
-          await postHandler({ payload, yar: session, path: addGridReference[1].path }, h)
-          expect(viewArgs).toEqual('')
-          expect(redirectArgs[0]).toEqual(constants.routes.ADD_HECTARES)
-          done()
-        } catch (err) {
-          done(err)
+        })
+        const postHandler = addGridReference[1].handler
+        const session = new Session()
+        session.set(constants.redisKeys.REFERER, constants.routes.CHECK_AND_SUBMIT)
+        session.set(constants.redisKeys.APPLICATION_TYPE, constants.applicationTypes.REGISTRATION)
+        const payload = {
+          gridReference: 'ST123456'
         }
+        let viewArgs = ''
+        let redirectArgs = ''
+        const h = {
+          view: (...args) => {
+            viewArgs = args
+          },
+          redirect: (...args) => {
+            redirectArgs = args
+          }
+        }
+
+        await postHandler({ payload, yar: session, path: addGridReference[1].path }, h)
+        expect(viewArgs).toEqual('')
+        expect(redirectArgs[0]).toEqual(constants.routes.ADD_HECTARES)
       })
     })
   })

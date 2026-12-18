@@ -1,3 +1,8 @@
+/*
+ * CDP Migration
+ * Changes: tests are async and use isolateModulesAsync instead of done
+ */
+
 import { Readable } from 'stream'
 import { blobExists, recreateContainers } from '@defra/bng-azure-storage-test-utils'
 import { blobStorageConnector } from '../connectors.js'
@@ -58,22 +63,15 @@ describe('The Azure blob storage connector', () => {
     const buffer = await blobStorageConnector.downloadToBufferIfExists(logger, config)
     expect(buffer).toBeUndefined()
   })
-  it('should return undefined if an attempt is made to download a non-existent blob as a stream', done => {
-    jest.isolateModules(async () => {
+  it('should return undefined if an attempt is made to download a non-existent blob as a stream', async () => {
+    await jest.isolateModulesAsync(async () => {
       // Use default storage queue configuration with a mock to increase test coverage.
       delete process.env.AZURE_QUEUE_SERVICE_URL
-      try {
-        jest.mock('../helpers/azure-storage.js')
-        const { getQueueServiceClient } = require('../helpers/azure-storage.js')
-        getQueueServiceClient.mockImplementation(() => {})
-        const response = await blobStorageConnector.downloadStreamIfExists(logger, config)
-        setImmediate(() => {
-          expect(response).toBeUndefined()
-          done()
-        })
-      } catch (err) {
-        done(err)
-      }
+      jest.mock('../helpers/azure-storage.js')
+      const { getQueueServiceClient } = require('../helpers/azure-storage.js')
+      getQueueServiceClient.mockImplementation(() => {})
+      const response = await blobStorageConnector.downloadStreamIfExists(logger, config)
+      expect(response).toBeUndefined()
     })
   })
   it('should allow a blob to be copied', async () => {

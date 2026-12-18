@@ -1,3 +1,8 @@
+/*
+ * CDP Migration
+ * Changes: tests are async and use isolateModulesAsync instead of done
+ */
+
 import applicationSession from '../../../__mocks__/application-session.js'
 import constants from '../../../utils/constants.js'
 import applicant from '../../../__mocks__/applicant.js'
@@ -133,61 +138,51 @@ describe(url, () => {
   })
 
   describe('POST', () => {
-    it('Should process a valid application correctly', done => {
-      jest.isolateModules(async () => {
-        try {
-          const session = applicationSession()
-          const postHandler = checkAndSubmit[1].handler
+    it('Should process a valid application correctly', async () => {
+      await jest.isolateModulesAsync(async () => {
+        const session = applicationSession()
+        const postHandler = checkAndSubmit[1].handler
 
-          jest.resetAllMocks()
-          jest.mock('../../../utils/http.js')
-          const http = require('../../../utils/http.js')
-          http.postJson = jest.fn().mockImplementation(() => {
-            return {
-              applicationReference: 'test-reference'
-            }
-          })
-
-          let viewArgs = ''
-          let redirectArgs = ''
-          const h = {
-            view: (...args) => {
-              viewArgs = args
-            },
-            redirect: (...args) => {
-              redirectArgs = args
-            }
+        jest.resetAllMocks()
+        jest.mock('../../../utils/http.js')
+        const http = require('../../../utils/http.js')
+        http.postJson = jest.fn().mockImplementation(() => {
+          return {
+            applicationReference: 'test-reference'
           }
+        })
 
-          const payload = { termsAndConditionsConfirmed: 'Yes' }
-          await postHandler({ yar: session, auth, payload }, h)
-          expect(viewArgs).toEqual('')
-          expect(redirectArgs).toEqual([constants.routes.APPLICATION_SUBMITTED])
-          done()
-        } catch (err) {
-          done(err)
+        let viewArgs = ''
+        let redirectArgs = ''
+        const h = {
+          view: (...args) => {
+            viewArgs = args
+          },
+          redirect: (...args) => {
+            redirectArgs = args
+          }
         }
+
+        const payload = { termsAndConditionsConfirmed: 'Yes' }
+        await postHandler({ yar: session, auth, payload }, h)
+        expect(viewArgs).toEqual('')
+        expect(redirectArgs).toEqual([constants.routes.APPLICATION_SUBMITTED])
       })
     })
-    it('Should fail if backend errors', done => {
-      jest.isolateModules(async () => {
-        try {
-          const session = applicationSession()
-          const postHandler = checkAndSubmit[1].handler
+    it('Should fail if backend errors', async () => {
+      await jest.isolateModulesAsync(async () => {
+        const session = applicationSession()
+        const postHandler = checkAndSubmit[1].handler
 
-          jest.resetAllMocks()
-          jest.mock('../../../utils/http.js')
-          const http = require('../../../utils/http.js')
-          http.postJson = jest.fn().mockImplementation(() => {
-            throw new Error('test error')
-          })
+        jest.resetAllMocks()
+        jest.mock('../../../utils/http.js')
+        const http = require('../../../utils/http.js')
+        http.postJson = jest.fn().mockImplementation(() => {
+          throw new Error('test error')
+        })
 
-          const payload = { termsAndConditionsConfirmed: 'Yes' }
-          await expect(postHandler({ yar: session, auth, payload })).rejects.toThrow('test error')
-          done()
-        } catch (err) {
-          done(err)
-        }
+        const payload = { termsAndConditionsConfirmed: 'Yes' }
+        await expect(postHandler({ yar: session, auth, payload })).rejects.toThrow('test error')
       })
     })
     it('should handle postJson failure gracefully', async () => {
@@ -202,34 +197,29 @@ describe(url, () => {
       await expect(handler({ yar: session, auth, payload })).rejects.toEqual(errorMock)
     })
 
-    it('Should throw an error page if validation fails for application', done => {
-      jest.isolateModules(async () => {
-        try {
-          const session = applicationSession()
-          const postHandler = checkAndSubmit[1].handler
+    it('Should throw an error page if validation fails for application', async () => {
+      await jest.isolateModulesAsync(async () => {
+        const session = applicationSession()
+        const postHandler = checkAndSubmit[1].handler
 
-          let viewArgs = ''
-          let redirectArgs = ''
-          const h = {
-            view: (...args) => {
-              viewArgs = args
-            },
-            redirect: (...args) => {
-              redirectArgs = args
-            }
+        let viewArgs = ''
+        let redirectArgs = ''
+        const h = {
+          view: (...args) => {
+            viewArgs = args
+          },
+          redirect: (...args) => {
+            redirectArgs = args
           }
-
-          const authCopy = JSON.parse(JSON.stringify(auth))
-          authCopy.credentials.account.idTokenClaims.contactId = ''
-
-          const payload = { termsAndConditionsConfirmed: 'Yes' }
-          await expect(postHandler({ yar: session, auth: authCopy, payload }, h)).rejects.toThrow('ValidationError: "landownerGainSiteRegistration.applicant.id" is not allowed to be empty')
-          expect(viewArgs).toEqual('')
-          expect(redirectArgs).toEqual('')
-          done()
-        } catch (err) {
-          done(err)
         }
+
+        const authCopy = JSON.parse(JSON.stringify(auth))
+        authCopy.credentials.account.idTokenClaims.contactId = ''
+
+        const payload = { termsAndConditionsConfirmed: 'Yes' }
+        await expect(postHandler({ yar: session, auth: authCopy, payload }, h)).rejects.toThrow('ValidationError: "landownerGainSiteRegistration.applicant.id" is not allowed to be empty')
+        expect(viewArgs).toEqual('')
+        expect(redirectArgs).toEqual('')
       })
     })
 
@@ -250,26 +240,21 @@ describe(url, () => {
       await submitPostRequest(postOptions, 500, sessionData)
     })
 
-    it('Should display an error message if user has not confirmed reading terms and conditions', done => {
-      jest.isolateModules(async () => {
-        try {
-          const session = applicationSession()
-          const postHandler = checkAndSubmit[1].handler
+    it('Should display an error message if user has not confirmed reading terms and conditions', async () => {
+      await jest.isolateModulesAsync(async () => {
+        const session = applicationSession()
+        const postHandler = checkAndSubmit[1].handler
 
-          let viewResult = ''
-          const h = {
-            view: (view) => {
-              viewResult = view
-            }
+        let viewResult = ''
+        const h = {
+          view: (view) => {
+            viewResult = view
           }
-
-          const payload = { termsAndConditionsConfirmed: undefined }
-          await postHandler({ yar: session, auth, payload }, h)
-          expect(viewResult).toEqual(constants.views.CHECK_AND_SUBMIT)
-          done()
-        } catch (err) {
-          done(err)
         }
+
+        const payload = { termsAndConditionsConfirmed: undefined }
+        await postHandler({ yar: session, auth, payload }, h)
+        expect(viewResult).toEqual(constants.views.CHECK_AND_SUBMIT)
       })
     })
   })

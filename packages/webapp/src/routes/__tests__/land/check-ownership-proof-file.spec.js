@@ -1,3 +1,8 @@
+/*
+ * CDP Migration
+ * Changes: tests are async and use isolateModulesAsync instead of done
+ */
+
 import Session from '../../../__mocks__/session.js'
 import constants from '../../../utils/constants.js'
 import checkOwnershipProofFile from '../../../routes/land/check-ownership-proof-file'
@@ -144,145 +149,130 @@ describe(url, () => {
     it('should detect an invalid response from user', async () => {
       await submitPostRequest(postOptions, 200, sessionData)
     })
-    it('If landowner then should redirect to registered_landowner', done => {
-      jest.isolateModules(async () => {
-        try {
-          const postHandler = checkOwnershipProofFile[1].handler
-          const session = new Session()
-          session.set(constants.redisKeys.ROLE_KEY, 'Landowner')
-          session.set(constants.redisKeys.LAND_OWNERSHIP_LOCATION, 'test/test.doc')
-          session.set(constants.redisKeys.LAND_OWNERSHIP_FILE_SIZE, '2.5')
-          session.set(constants.redisKeys.LAND_OWNERSHIP_PROOFS, [])
-          session.set(constants.redisKeys.APPLICATION_TYPE, constants.applicationTypes.REGISTRATION)
-          session.set(constants.redisKeys.TEMP_LAND_OWNERSHIP_PROOF, {
-            fileName: 'file-1.doc',
-            fileLocation: '800376c7-8652-4906-8848-70a774578dfe/land-ownership/file-1.doc',
-            fileSize: 0.01,
-            fileType: 'application/msword',
-            id: '1',
-            confirmed: false
-          })
-          let viewArgs = ''
-          let redirectArgs = ''
-          const h = {
-            view: (...args) => {
-              viewArgs = args
-            },
-            redirect: (...args) => {
-              redirectArgs = args
-            }
+    it('If landowner then should redirect to registered_landowner', async () => {
+      await jest.isolateModulesAsync(async () => {
+        const postHandler = checkOwnershipProofFile[1].handler
+        const session = new Session()
+        session.set(constants.redisKeys.ROLE_KEY, 'Landowner')
+        session.set(constants.redisKeys.LAND_OWNERSHIP_LOCATION, 'test/test.doc')
+        session.set(constants.redisKeys.LAND_OWNERSHIP_FILE_SIZE, '2.5')
+        session.set(constants.redisKeys.LAND_OWNERSHIP_PROOFS, [])
+        session.set(constants.redisKeys.APPLICATION_TYPE, constants.applicationTypes.REGISTRATION)
+        session.set(constants.redisKeys.TEMP_LAND_OWNERSHIP_PROOF, {
+          fileName: 'file-1.doc',
+          fileLocation: '800376c7-8652-4906-8848-70a774578dfe/land-ownership/file-1.doc',
+          fileSize: 0.01,
+          fileType: 'application/msword',
+          id: '1',
+          confirmed: false
+        })
+        let viewArgs = ''
+        let redirectArgs = ''
+        const h = {
+          view: (...args) => {
+            viewArgs = args
+          },
+          redirect: (...args) => {
+            redirectArgs = args
           }
-          const payload = {
-            checkLandOwnership: 'yes'
-          }
-          const request = {
-            yar: session,
-            query: { id: '1' },
-            payload,
-            path: checkOwnershipProofFile[1].path
-          }
-          await postHandler(request, h)
-          expect(viewArgs).toEqual('')
-          expect(redirectArgs).toEqual([constants.routes.LAND_OWNERSHIP_PROOF_LIST])
-          done()
-        } catch (err) {
-          done(err)
         }
+        const payload = {
+          checkLandOwnership: 'yes'
+        }
+        const request = {
+          yar: session,
+          query: { id: '1' },
+          payload,
+          path: checkOwnershipProofFile[1].path
+        }
+        await postHandler(request, h)
+        expect(viewArgs).toEqual('')
+        expect(redirectArgs).toEqual([constants.routes.LAND_OWNERSHIP_PROOF_LIST])
       })
     })
 
-    it('If not landowner then redirect to ADD_LANDOWNERS', done => {
-      jest.isolateModules(async () => {
-        try {
-          const postHandler = checkOwnershipProofFile[1].handler
-          const session = new Session()
-          session.set(constants.redisKeys.ROLE_KEY, 'Other')
-          session.set(constants.redisKeys.LAND_OWNERSHIP_LOCATION, 'test/test.doc')
-          session.set(constants.redisKeys.LAND_OWNERSHIP_FILE_SIZE, '2.5')
-          session.set(constants.redisKeys.APPLICATION_TYPE, constants.applicationTypes.REGISTRATION)
-          session.set(constants.redisKeys.TEMP_LAND_OWNERSHIP_PROOF, {
-            fileName: 'file-3.doc',
-            fileLocation: '800376c7-8652-4906-8848-70a774578dfe/land-ownership/file-1.doc',
-            fileSize: 0.01,
-            fileType: 'application/msword',
-            id: '1',
-            confirmed: false
-          })
-          session.set(constants.redisKeys.LAND_OWNERSHIP_PROOFS, [{
-            fileName: 'file-3.doc',
-            fileLocation: '800376c7-8652-4906-8848-70a774578dfe/land-ownership/file-1.doc',
-            fileSize: 0.01,
-            fileType: 'application/msword',
-            id: '1'
-          }])
-          let viewArgs = ''
-          let redirectArgs = ''
-          const h = {
-            view: (...args) => {
-              viewArgs = args
-            },
-            redirect: (...args) => {
-              redirectArgs = args
-            }
+    it('If not landowner then redirect to ADD_LANDOWNERS', async () => {
+      await jest.isolateModulesAsync(async () => {
+        const postHandler = checkOwnershipProofFile[1].handler
+        const session = new Session()
+        session.set(constants.redisKeys.ROLE_KEY, 'Other')
+        session.set(constants.redisKeys.LAND_OWNERSHIP_LOCATION, 'test/test.doc')
+        session.set(constants.redisKeys.LAND_OWNERSHIP_FILE_SIZE, '2.5')
+        session.set(constants.redisKeys.APPLICATION_TYPE, constants.applicationTypes.REGISTRATION)
+        session.set(constants.redisKeys.TEMP_LAND_OWNERSHIP_PROOF, {
+          fileName: 'file-3.doc',
+          fileLocation: '800376c7-8652-4906-8848-70a774578dfe/land-ownership/file-1.doc',
+          fileSize: 0.01,
+          fileType: 'application/msword',
+          id: '1',
+          confirmed: false
+        })
+        session.set(constants.redisKeys.LAND_OWNERSHIP_PROOFS, [{
+          fileName: 'file-3.doc',
+          fileLocation: '800376c7-8652-4906-8848-70a774578dfe/land-ownership/file-1.doc',
+          fileSize: 0.01,
+          fileType: 'application/msword',
+          id: '1'
+        }])
+        let viewArgs = ''
+        let redirectArgs = ''
+        const h = {
+          view: (...args) => {
+            viewArgs = args
+          },
+          redirect: (...args) => {
+            redirectArgs = args
           }
-
-          const payload = {
-            checkLandOwnership: 'yes'
-          }
-          const request = {
-            yar: session,
-            query: { id: '1' },
-            payload,
-            path: checkOwnershipProofFile[1].path
-          }
-          await postHandler(request, h)
-          expect(viewArgs).toEqual('')
-          expect(redirectArgs).toEqual([constants.routes.LAND_OWNERSHIP_PROOF_LIST])
-          done()
-        } catch (err) {
-          done(err)
         }
+
+        const payload = {
+          checkLandOwnership: 'yes'
+        }
+        const request = {
+          yar: session,
+          query: { id: '1' },
+          payload,
+          path: checkOwnershipProofFile[1].path
+        }
+        await postHandler(request, h)
+        expect(viewArgs).toEqual('')
+        expect(redirectArgs).toEqual([constants.routes.LAND_OWNERSHIP_PROOF_LIST])
       })
     })
 
-    it('should redirect to land ownership proof list with unique entries', done => {
-      jest.isolateModules(async () => {
-        try {
-          const postHandler = checkOwnershipProofFile[1].handler
-          const session = new Session()
-          session.set(constants.redisKeys.ROLE_KEY, 'Landowner')
-          session.set(constants.redisKeys.LAND_OWNERSHIP_LOCATION, 'test/test.doc')
-          session.set(constants.redisKeys.LAND_OWNERSHIP_FILE_SIZE, '2.5')
-          session.set(constants.redisKeys.LAND_OWNERSHIP_PROOFS, ['test.doc'])
-          session.set(constants.redisKeys.APPLICATION_TYPE, constants.applicationTypes.REGISTRATION)
+    it('should redirect to land ownership proof list with unique entries', async () => {
+      await jest.isolateModulesAsync(async () => {
+        const postHandler = checkOwnershipProofFile[1].handler
+        const session = new Session()
+        session.set(constants.redisKeys.ROLE_KEY, 'Landowner')
+        session.set(constants.redisKeys.LAND_OWNERSHIP_LOCATION, 'test/test.doc')
+        session.set(constants.redisKeys.LAND_OWNERSHIP_FILE_SIZE, '2.5')
+        session.set(constants.redisKeys.LAND_OWNERSHIP_PROOFS, ['test.doc'])
+        session.set(constants.redisKeys.APPLICATION_TYPE, constants.applicationTypes.REGISTRATION)
 
-          let viewArgs = ''
-          let redirectArgs = ''
-          const h = {
-            view: (...args) => {
-              viewArgs = args
-            },
-            redirect: (...args) => {
-              redirectArgs = args
-            }
+        let viewArgs = ''
+        let redirectArgs = ''
+        const h = {
+          view: (...args) => {
+            viewArgs = args
+          },
+          redirect: (...args) => {
+            redirectArgs = args
           }
-
-          const payload = {
-            checkLandOwnership: 'yes'
-          }
-          const request = {
-            yar: session,
-            query: { id: '1' },
-            payload,
-            path: checkOwnershipProofFile[1].path
-          }
-          await postHandler(request, h)
-          expect(viewArgs).toEqual('')
-          expect(redirectArgs).toEqual([constants.routes.LAND_OWNERSHIP_PROOF_LIST])
-          done()
-        } catch (err) {
-          done(err)
         }
+
+        const payload = {
+          checkLandOwnership: 'yes'
+        }
+        const request = {
+          yar: session,
+          query: { id: '1' },
+          payload,
+          path: checkOwnershipProofFile[1].path
+        }
+        await postHandler(request, h)
+        expect(viewArgs).toEqual('')
+        expect(redirectArgs).toEqual([constants.routes.LAND_OWNERSHIP_PROOF_LIST])
       })
     })
   })
