@@ -52,10 +52,11 @@ describe('Trusted file processing with Azurite', () => {
     })
   })
 
-  // The function passes its context to downloadStreamIfExists as the logger.
-  // The context has no warn (it's context.log.warn), so for a missing file the
-  // storage code fails when it logs, and land gets that error, not "Unable to
-  // retrieve blob". The webapp shows the same upload error for both.
+  // Records today's behaviour: the function passes its context to
+  // downloadStreamIfExists as the logger. The context has no warn (it's
+  // context.log.warn), so for a missing file the storage code fails when it
+  // logs, and land gets that error, not "Unable to retrieve blob". The webapp
+  // shows the same upload error for both.
   it('Should return the logging error for a missing land metric file', async () => {
     await processTrustedFile(getContext(), {
       body: { uploadType: 'metric-upload', blobName, containerName }
