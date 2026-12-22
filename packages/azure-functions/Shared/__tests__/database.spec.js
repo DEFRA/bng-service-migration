@@ -76,6 +76,13 @@ describe('The database the functions use', () => {
       )
       expect(stored.rows).toEqual([{ contact_id: contactId, application_type: 'Registration', organisation_id: organisationId }])
     })
+
+    // SaveApplicationSession passes on any application type it's sent. Its tests mock this refusal; this checks it
+    it('refuses an application type the database doesn\'t know', async () => {
+      await expect(
+        createApplicationReference(db, [randomUUID(), 'Unknown', null])
+      ).rejects.toMatchObject({ code: '22P02' })
+    })
   })
 
   describe('createCreditsAppReference', () => {

@@ -7,7 +7,7 @@
  *   first save, one for each application type, in place of an empty reference;
  *   the notification sent is checked in a test of its own; the project name
  *   tests send a project name; added tests for project names of allocations
- *   and combined cases, an application type the function doesn't know and a
+ *   and combined cases, an application type the database refuses and a
  *   failing query; sends the function a copy of the session
  */
 
@@ -247,35 +247,32 @@ describe('Save Application Session', () => {
     expect(getContext().bindings.savedApplicationSessionNotificationQueue).toBeUndefined()
   })
 
-  // Records today's behaviour: with no reference key for the application type,
-  // the function saves the reference under the key "undefined". It makes a new
-  // reference for every request that doesn't have that key
-  it('Should save a new reference under the key "undefined" for an application type it doesn\'t know', async () => {
-    createApplicationReference.mockResolvedValue({
-      rows: [{ application_reference: gainSiteReference }]
-    })
-    const session = {
+  // Records today's behaviour: the function doesn't check the application type,
+  // so for a type it doesn't know it finds no reference and asks the database
+  // for a new one of that type. The database refuses it (application_type
+  // only allows the four types), and the caller gets a 400 with the database
+  // error's details. The mock refuses as the database does; database.spec.js
+  // checks the refusal is real
+  it('Should return the database error if the application type isn\'t one the database knows', async () => {
+    createApplicationReference.mockRejectedValue(databaseError())
+
+    const res = await postSession({
       'contact-id': 'mock-contact-id',
       'application-type': 'Unknown'
-    }
+    })
 
-    const res = await postSession(session)
-
-    expect(res.status).toEqual(200)
-    expect(res.body).toEqual(`"${gainSiteReference}"`)
+    expect(res.status).toEqual(400)
+    expect(JSON.parse(res.body)).toEqual({
+      code: 'XX000',
+      detail: 'mock database error detail'
+    })
     expect(createApplicationReference).toHaveBeenCalledWith(expect.anything(), [
       'mock-contact-id',
       'Unknown',
       undefined
     ])
-    expect(updateProjectName).toHaveBeenCalledWith(expect.anything(), [
-      gainSiteReference,
-      undefined
-    ])
-    expect(savedSession(gainSiteReference)).toEqual({
-      ...session,
-      undefined: gainSiteReference
-    })
+    expect(updateProjectName).not.toHaveBeenCalled()
+    expect(saveApplicationSessionQuery).not.toHaveBeenCalled()
   })
 
   it('Should fail to save a request if a contact ID is missing, do no db queries and not send a notificaton', async () => {
