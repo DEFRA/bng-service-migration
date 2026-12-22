@@ -8,7 +8,7 @@
  *   the notification sent is checked in a test of its own; the project name
  *   tests send a project name; added tests for project names of allocations
  *   and combined cases, an application type the function doesn't know and a
- *   failing query
+ *   failing query; sends the function a copy of the session
  */
 
 import { randomUUID } from 'crypto'
@@ -38,8 +38,12 @@ describe('Save Application Session', () => {
     })
   })
 
+  // Sends a copy of the session, as a real request's body is parsed from
+  // JSON. The function changes the body it's given, so without the copy the
+  // tests' own session would change too, and comparing the saved session with
+  // it would always pass.
   const postSession = async (body) => {
-    await saveApplicationSession(getContext(), { body })
+    await saveApplicationSession(getContext(), { body: structuredClone(body) })
     return getContext().res
   }
 
