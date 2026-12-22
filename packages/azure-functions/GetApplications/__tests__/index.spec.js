@@ -145,6 +145,9 @@ describe('Get Applications', () => {
     expect(getApplicationStatusesByContactIdAndOrganisationIdAndApplicationType).not.toHaveBeenCalled()
   })
 
+  // Records today's behaviour: a failing query gives a 400 with the database
+  // error's details in the body. A database failure isn't the caller's fault,
+  // and its details shouldn't leave the service
   it('Should return the database error\'s details if a query fails', async () => {
     getApplicationCountByContactIdAndOrganisationId.mockRejectedValue(databaseError())
 

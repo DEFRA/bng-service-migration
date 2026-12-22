@@ -312,6 +312,9 @@ describe('Save Application Session', () => {
     expect(getContext().bindings.savedApplicationSessionNotificationQueue).toBeUndefined()
   })
 
+  // Records today's behaviour: a failing query gives a 400 with the database
+  // error's details in the body. A database failure isn't the caller's fault,
+  // and its details shouldn't leave the service
   it('Should return the database error\'s details if a query fails, and not send a notification', async () => {
     process.env.SEND_NOTIFICATION_WHEN_APPLICATION_SESSION_SAVED = 'true'
     saveApplicationSessionQuery.mockRejectedValue(databaseError())
