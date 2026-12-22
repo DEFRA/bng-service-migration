@@ -55,10 +55,11 @@ describe('Processing an application', () => {
     return getContext().res
   }
 
-  // Records a latent bug: the function reads applicant.contactId, where the
-  // webapp sends applicant.id, so the reference is created with no contact
-  // ID, which the database refuses (contact_id is NOT NULL). Left as it is,
-  // as the webapp always sends a reference.
+  // Records today's behaviour: the function reads applicant.contactId, where
+  // the webapp sends applicant.id, so the reference is created with no
+  // contact ID, which the database refuses (contact_id is NOT NULL), and a
+  // submission without a reference fails. Left as it is, as the webapp always
+  // sends a reference.
   it('should fail to process an application without a reference number', async () => {
     const notNullError = Object.assign(
       new Error('null value in column "contact_id" of relation "application_reference" violates not-null constraint'),
@@ -130,6 +131,10 @@ describe('Processing an application', () => {
     expect(getContext().bindings.outputSbQueue).toBeUndefined()
   })
 
+  // Records today's behaviour: a failing query gives a 400 with the database
+  // error as the body, so the caller gets the database's details. A database
+  // failure isn't the caller's fault, and its details shouldn't leave the
+  // service
   it('Should return the database error and send nothing if a query fails', async () => {
     getApplicationStatus.mockResolvedValue({ rows: [] })
     const error = databaseError()

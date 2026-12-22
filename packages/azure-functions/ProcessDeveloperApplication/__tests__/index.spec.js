@@ -99,10 +99,10 @@ describe('Processing an application', () => {
     return getContext().res
   }
 
-  // Records a latent bug: the function creates the reference with no values,
-  // so the real createApplicationReference throws a TypeError before it
-  // queries the database. Left as it is, as the webapp always sends a
-  // reference.
+  // Records today's behaviour: the function creates the reference with no
+  // values, so the real createApplicationReference throws a TypeError before
+  // it queries the database, and a submission without a reference fails. Left
+  // as it is, as the webapp always sends a reference.
   it('should fail to process an application without a reference number', async () => {
     const { createApplicationReference: realCreateApplicationReference } = jest.requireActual('../../Shared/db-queries.js')
     createApplicationReference.mockImplementation(realCreateApplicationReference)
@@ -165,6 +165,10 @@ describe('Processing an application', () => {
     expect(getContext().bindings.outputSbQueue).toBeUndefined()
   })
 
+  // Records today's behaviour: a failing query gives a 400 with the database
+  // error as the body, so the caller gets the database's details. A database
+  // failure isn't the caller's fault, and its details shouldn't leave the
+  // service
   it('Should return the database error and send nothing if a query fails', async () => {
     getApplicationStatus.mockResolvedValue({ rows: [] })
     const error = databaseError()
