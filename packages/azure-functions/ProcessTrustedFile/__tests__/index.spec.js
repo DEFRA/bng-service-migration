@@ -4,7 +4,8 @@
  *   spaces from the end of test names; renamed test helpers to start with
  *   expect; replaced the tests, which only checked for a 200 and some body
  *   from a 4.0 workbook the function doesn't read, with tests of each response
- *   the webapp can get, including for files that can't be read or are missing
+ *   the webapp can get, including for files that can't be read or are missing;
+ *   added a test for a request with no body
  */
 
 import fs from 'fs'
@@ -110,6 +111,16 @@ describe('Trusted file processing', () => {
       uploadType: 'unknown-upload-type'
     })
     expect(blobStorageConnector.downloadStreamIfExists).not.toHaveBeenCalled()
+  })
+
+  // Records today's behaviour: a request with no body is the caller's mistake,
+  // so it should get a 400. Instead the function throws, which the Functions
+  // host answers with a 500: the error handler reads the upload type from the
+  // missing body again
+  it('Should throw for a request with no body', async () => {
+    await expect(postProcessTrustedFile()).rejects.toThrow(
+      "Cannot read properties of undefined (reading 'uploadType')"
+    )
   })
 
   describe('For a land metric', () => {
