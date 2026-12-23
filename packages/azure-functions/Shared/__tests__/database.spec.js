@@ -77,7 +77,7 @@ describe('The database the functions use', () => {
       expect(stored.rows).toEqual([{ contact_id: contactId, application_type: 'Registration', organisation_id: organisationId }])
     })
 
-    // SaveApplicationSession passes on any application type it's sent. Its tests mock this refusal; this checks it
+    // SaveApplicationSession passes on any application type it's sent
     it('refuses an application type the database doesn\'t know', async () => {
       await expect(
         createApplicationReference(db, [randomUUID(), 'Unknown', null])
@@ -93,7 +93,7 @@ describe('The database the functions use', () => {
     })
 
     // ProcessCreditsPurchaseApplication passes no contact ID when the request has no reference (it reads
-    // applicant.contactId, where the webapp sends applicant.id). Its test mocks this refusal; this checks it
+    // applicant.contactId, where the webapp sends applicant.id)
     it('refuses a reference with no contact ID', async () => {
       await expect(createCreditsAppReference(db, [undefined, 'CreditsPurchase', undefined]))
         .rejects.toMatchObject({ code: '23502', column: 'contact_id' })
