@@ -5,8 +5,6 @@
  */
 
 import crypto, { randomUUID } from 'crypto'
-import { getDBConnection } from '@defra/bng-utils-lib'
-import migrator from '../../../database-version-control/src/migrator.js'
 import submissionStatuses from '../application-statuses.js'
 import {
   createApplicationReference,
@@ -22,28 +20,13 @@ import {
   updateProjectName,
   applicationStatuses
 } from '../db-queries.js'
+import { setUpDatabase } from '../../__test-helpers__/database.js'
 
-// Runs against the unit tests' own Postgres. Like the migrator's tests, it applies every migration first and
-// rolls them all back afterwards, so each test file finds an empty database and leaves one behind.
+// Runs against the unit tests' own Postgres.
 // Each test makes its own data with random contact IDs and references, and only reads back what it made,
 // so the tests don't see each other's rows.
 describe('The database the functions use', () => {
-  let db
-
-  beforeAll(async () => {
-    await migrator.up()
-    db = await getDBConnection()
-  }, 30000)
-
-  afterAll(async () => {
-    try {
-      // The migrations can't all be rolled back while there are applications: one removes an application type
-      await db?.query('TRUNCATE bng.application_reference CASCADE')
-      await db?.end()
-    } finally {
-      await migrator.down({ to: 0 })
-    }
-  }, 30000)
+  const db = setUpDatabase()
 
   const newRegistration = async (contactId, organisationId = null) => {
     const result = await createApplicationReference(db, [contactId, 'Registration', organisationId])
@@ -77,7 +60,7 @@ describe('The database the functions use', () => {
       expect(stored.rows).toEqual([{ contact_id: contactId, application_type: 'Registration', organisation_id: organisationId }])
     })
 
-    // SaveApplicationSession passes on any application type it's sent. Its tests mock this refusal; this checks it
+    // SaveApplicationSession passes on any application type it's sent
     it('refuses an application type the database doesn\'t know', async () => {
       await expect(
         createApplicationReference(db, [randomUUID(), 'Unknown', null])
@@ -93,7 +76,7 @@ describe('The database the functions use', () => {
     })
 
     // ProcessCreditsPurchaseApplication passes no contact ID when the request has no reference (it reads
-    // applicant.contactId, where the webapp sends applicant.id). Its test mocks this refusal; this checks it
+    // applicant.contactId, where the webapp sends applicant.id)
     it('refuses a reference with no contact ID', async () => {
       await expect(createCreditsAppReference(db, [undefined, 'CreditsPurchase', undefined]))
         .rejects.toMatchObject({ code: '23502', column: 'contact_id' })
