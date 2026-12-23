@@ -4,7 +4,7 @@
  *   isolateModulesAsync; checks the queries' arguments; each test has its own
  *   request; failure tests check this function's queries; removed the "no
  *   reference" test, as the function takes no reference; added a test for a
- *   failing query
+ *   failing query; mocked counts match what the database returns
  */
 
 import getApplicationsByContactIdAndApplicationType from '../index.mjs'
@@ -35,7 +35,7 @@ describe('Get Applications', () => {
     getApplicationCountByContactIdAndOrganisationId.mockResolvedValue({
       rows: [{
         contact_id: 'mock contact ID',
-        application_count: applications.length
+        application_count: String(applications.length)
       }]
     })
     getApplicationStatusesByContactIdAndOrganisationIdAndApplicationType.mockResolvedValue({
@@ -81,7 +81,7 @@ describe('Get Applications', () => {
     getApplicationCountByContactIdAndOrganisationId.mockResolvedValue({
       rows: [{
         contact_id: 'mock contact ID',
-        application_count: applications.length
+        application_count: String(applications.length)
       }]
     })
     getApplicationStatusesByContactIdAndOrganisationIdAndApplicationType.mockResolvedValue({
@@ -109,12 +109,7 @@ describe('Get Applications', () => {
   })
 
   it('Should return an empty list if no applications are associated with a contact ID', async () => {
-    getApplicationCountByContactIdAndOrganisationId.mockResolvedValue({
-      rows: [{
-        contact_id: 'mock contact ID',
-        application_count: 0
-      }]
-    })
+    getApplicationCountByContactIdAndOrganisationId.mockResolvedValue({ rows: [] })
 
     const res = await postGetApplications({
       contactId: 'mock contact ID',
