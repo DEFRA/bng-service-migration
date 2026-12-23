@@ -5,8 +5,6 @@
  */
 
 import crypto, { randomUUID } from 'crypto'
-import { getDBConnection } from '@defra/bng-utils-lib'
-import migrator from '../../../database-version-control/src/migrator.js'
 import submissionStatuses from '../application-statuses.js'
 import {
   createApplicationReference,
@@ -22,28 +20,13 @@ import {
   updateProjectName,
   applicationStatuses
 } from '../db-queries.js'
+import { setUpDatabase } from '../../__test-helpers__/database.js'
 
-// Runs against the unit tests' own Postgres. Like the migrator's tests, it applies every migration first and
-// rolls them all back afterwards, so each test file finds an empty database and leaves one behind.
+// Runs against the unit tests' own Postgres.
 // Each test makes its own data with random contact IDs and references, and only reads back what it made,
 // so the tests don't see each other's rows.
 describe('The database the functions use', () => {
-  let db
-
-  beforeAll(async () => {
-    await migrator.up()
-    db = await getDBConnection()
-  }, 30000)
-
-  afterAll(async () => {
-    try {
-      // The migrations can't all be rolled back while there are applications: one removes an application type
-      await db?.query('TRUNCATE bng.application_reference CASCADE')
-      await db?.end()
-    } finally {
-      await migrator.down({ to: 0 })
-    }
-  }, 30000)
+  const db = setUpDatabase()
 
   const newRegistration = async (contactId, organisationId = null) => {
     const result = await createApplicationReference(db, [contactId, 'Registration', organisationId])
