@@ -1,269 +1,245 @@
 /*
  * CDP Migration
- * Changes: tests are async and use isolateModulesAsync instead of done
+ * Changes: tests are async; mocks set with plain imports, not
+ *   isolateModulesAsync; each test has its own request, so the test without a
+ *   reference no longer blanks the shared one; checks the queries' arguments,
+ *   the message and the response body; the test without a reference uses the
+ *   real createApplicationReference and checks it fails; malformed content test
+ *   sends an empty body; added a test for a failing query; test data that
+ *   looked real replaced; test data trimmed
  */
 
 import processCombinedCaseApplication from '../index.mjs'
+import {
+  createApplicationReference,
+  deleteApplicationSession,
+  getApplicationStatus,
+  insertApplicationStatus
+} from '../../Shared/db-queries.js'
 import { getContext } from '../../.jest/setup.js'
+import { databaseError } from '../../__test-helpers__/postgres.js'
 import applicationStatuses from '../../Shared/application-statuses.js'
+import { DuplicateApplicationReferenceError } from '@defra/bng-errors-lib'
 
 jest.mock('@defra/bng-connectors-lib')
 jest.mock('../../Shared/db-queries.js')
 
-const req = {
-  body: {
-    combinedCase: {
-      applicant: {
-        id: 'ca32f764-a3d0-ee11-9079-6045bd90523f',
-        role: 'agent'
-      },
-      registrationDetails: {
-        habitats: {
-          baseline: [
-            {
-              habitatType: 'Cropland - Cereal crops',
-              baselineReference: '1',
-              module: 'Baseline',
-              state: 'Habitat',
-              condition: 'Condition Assessment N/A',
-              area: {
-                beforeEnhancement: 1.324,
-                afterEnhancement: 0
-              },
-              measurementUnits: 'hectares'
-            }
-          ],
-          proposed: [
-            {
-              habitatType: 'Grassland - Other neutral grassland',
-              baselineReference: '',
-              module: 'Created',
-              state: 'Habitat',
-              condition: 'Good',
-              strategicSignificance: 'Area/compensation not in local strategy/ no local strategy',
-              advanceCreation: 0,
-              delayedCreation: 0,
-              area: 1.324,
-              measurementUnits: 'hectares'
-            }
-          ]
-        },
-        landBoundaryGridReference: 'SE170441',
-        landBoundaryHectares: 2,
-        legalAgreementType: '759150001',
-        enhancementWorkStartDate: '2023-01-01T00:00:00.000Z',
-        legalAgreementEndDate: '2057-01-01T00:00:00.000Z',
-        habitatPlanIncludedLegalAgreementYesNo: 'Yes',
-        landowners: {
-          organisation: [],
-          individual: [
-            {
-              firstName: 'test',
-              lastName: 'test',
-              email: 'test@test.com'
-            }
-          ]
-        },
-        conservationCovernantResponsibleBodies: [
+const applicationReference = 'BNGREG-TEST1-ATST3'
+
+const buildRequestBody = ({ reference = '' } = {}) => ({
+  combinedCase: {
+    applicant: {
+      id: 'mock contact ID',
+      role: 'agent'
+    },
+    registrationDetails: {
+      habitats: {
+        baseline: [
           {
-            responsibleBodyName: 'test'
+            habitatType: 'Cropland - Cereal crops',
+            baselineReference: '1',
+            module: 'Baseline',
+            state: 'Habitat',
+            condition: 'Condition Assessment N/A',
+            area: {
+              beforeEnhancement: 1.324,
+              afterEnhancement: 0
+            },
+            measurementUnits: 'hectares'
+          }
+        ],
+        proposed: [
+          {
+            habitatType: 'Grassland - Other neutral grassland',
+            baselineReference: '',
+            module: 'Created',
+            state: 'Habitat',
+            condition: 'Good',
+            strategicSignificance: 'Area/compensation not in local strategy/ no local strategy',
+            advanceCreation: 0,
+            delayedCreation: 0,
+            area: 1.324,
+            measurementUnits: 'hectares'
           }
         ]
       },
-      allocationDetails: {
-        gainSite: {
-          offsiteUnitChange: {
-            habitat: 0,
-            hedge: 0,
-            watercourse: 0
+      landBoundaryGridReference: 'SE170441',
+      landBoundaryHectares: 2,
+      legalAgreementType: '759150001',
+      enhancementWorkStartDate: '2023-01-01T00:00:00.000Z',
+      legalAgreementEndDate: '2057-01-01T00:00:00.000Z',
+      habitatPlanIncludedLegalAgreementYesNo: 'Yes',
+      landowners: {
+        organisation: [],
+        individual: [
+          {
+            firstName: 'test',
+            lastName: 'test',
+            email: 'test@example.com'
           }
-        },
-        habitats: {
-          allocated: [
-            {
-              habitatId: 'HAB-00000000-0',
-              area: 1.324,
-              module: 'Created',
-              state: 'Habitat',
-              measurementUnits: 'hectares'
-            }
-          ]
-        },
-        development: {
-          localPlanningAuthority: {
-            code: 'E60000251',
-            name: 'Test Valley LPA'
-          },
-          planningReference: 'test',
-          name: 'test'
+        ]
+      },
+      conservationCovernantResponsibleBodies: [
+        {
+          responsibleBodyName: 'test'
+        }
+      ]
+    },
+    allocationDetails: {
+      gainSite: {
+        offsiteUnitChange: {
+          habitat: 0,
+          hedge: 0,
+          watercourse: 0
         }
       },
-      files: [
-        {
-          contentMediaType: 'application/pdf',
-          fileType: 'land-ownership',
-          fileSize: 13264,
-          fileLocation: '627560b8-cf81-4291-b640-2a2f91bd588b/land-ownership/lopfile2.pdf',
-          fileName: 'lopfile2.pdf'
-        },
-        {
-          contentMediaType: 'application/pdf',
-          fileType: 'land-ownership',
-          fileSize: 13264,
-          fileLocation: '627560b8-cf81-4291-b640-2a2f91bd588b/land-ownership/lopfile1.pdf',
-          fileName: 'lopfile1.pdf'
-        },
-        {
-          contentMediaType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-          fileType: 'legal-agreement',
-          fileSize: 7377,
-          fileLocation: '7cab6365-db01-4a4b-ae77-52c0c68416fa/legal-agreement/testDoc.docx',
-          fileName: 'testDoc.docx'
-        },
-        {
-          contentMediaType: 'application/msword',
-          fileType: 'land-boundary',
-          fileSize: 0.01,
-          fileLocation: '800376c7-8652-4906-8848-70a774578dfe/land-boundary/legal-agreement.doc',
-          fileName: 'legal-agreement.doc'
-        },
-        {
-          contentMediaType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-          fileType: 'metric',
-          fileSize: 4240880,
-          fileLocation: '75e2ee81-1646-42c3-9fa2-47dba5cdda40/metric-upload/CC-DEV-BNGREG-M7T5N-BQ3Z4_Metric.xlsx',
-          fileName: 'CC-DEV-BNGREG-M7T5N-BQ3Z4_Metric.xlsx'
-        },
-        {
-          contentMediaType: 'application/msword',
-          fileType: 'local-land-charge',
-          fileSize: 0.01,
-          fileLocation: '800376c7-8652-4906-8848-70a774578dfe/local-land-charge/local-land-charge.doc',
-          fileName: 'local-land-charge.doc'
-        },
-        {
-          contentMediaType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-          fileType: 'written-authorisation',
-          fileSize: 7377,
-          fileLocation: '2f5ea5cb-e28b-4161-abb7-0a24d1bc1ba3/written-authorisation/testDoc.docx',
-          fileName: 'testDoc.docx'
-        }
-      ],
-      applicationReference: 'BNGREG-DISVN-A9Y8Q',
-      submittedOn: '2024-08-09T14:43:44.753Z',
-      payment: {
-        reference: 'BNGREG-DISVN-A9Y8Q',
-        method: 'BACS'
+      habitats: {
+        allocated: [
+          {
+            habitatId: 'HAB-00000000-0',
+            area: 1.324,
+            module: 'Created',
+            state: 'Habitat',
+            measurementUnits: 'hectares'
+          }
+        ]
       },
-      agent: {
-        clientType: 'individual',
-        clientAddress: {
-          type: 'uk',
-          line1: 'test',
-          town: 'test',
-          line2: 'test',
-          postcode: 'm11mm',
-          county: 'test'
+      development: {
+        localPlanningAuthority: {
+          code: 'E60000251',
+          name: 'Test Valley LPA'
         },
-        clientNameIndividual: {
-          firstName: 'test',
-          lastName: 'test'
-        },
-        clientEmail: 'test@Test.com',
-        clientPhoneNumber: '12323453453'
+        planningReference: 'test',
+        name: 'test'
       }
+    },
+    files: [
+      {
+        contentMediaType: 'application/pdf',
+        fileType: 'land-ownership',
+        fileSize: 13264,
+        fileLocation: 'mock-session-id/land-ownership/lopfile1.pdf',
+        fileName: 'lopfile1.pdf'
+      },
+      {
+        contentMediaType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        fileType: 'legal-agreement',
+        fileSize: 7377,
+        fileLocation: 'mock-session-id/legal-agreement/testDoc.docx',
+        fileName: 'testDoc.docx'
+      }
+    ],
+    applicationReference: reference,
+    submittedOn: '2024-08-09T14:43:44.753Z',
+    payment: {
+      reference,
+      method: 'BACS'
+    },
+    agent: {
+      clientType: 'individual',
+      clientAddress: {
+        type: 'uk',
+        line1: 'Horizon House',
+        town: 'Bristol',
+        line2: 'Deanery Road',
+        postcode: 'BS1 5AH',
+        county: ''
+      },
+      clientNameIndividual: {
+        firstName: 'test',
+        lastName: 'test'
+      },
+      clientEmail: 'test@example.com',
+      clientPhoneNumber: '07700 900000'
     }
   }
-}
-
-const applicationReference = 'BNGREG-DISVN-A9Y8Q'
+})
 
 describe('Processing an application', () => {
-  it('should process valid application without a reference number successfully', async () => {
-    await jest.isolateModulesAsync(async () => {
-      const dbQueries = require('../../Shared/db-queries.js')
-      dbQueries.createApplicationReference = jest.fn().mockImplementation(() => {
-        return {
-          rows: [
-            {
-              application_reference: applicationReference
-            }
-          ]
-        }
-      })
-      dbQueries.getApplicationStatus = jest.fn().mockImplementation(() => {
-        return {
-          rows: []
-        }
-      })
-      // execute function
-      const reqWithoutRef = { ...req }
-      req.body.combinedCase.applicationReference = null
-      await processCombinedCaseApplication(getContext(), reqWithoutRef)
-      const context = getContext()
-      expect(context.res.status).toEqual(200)
-      expect(context.bindings.outputSbQueue).toEqual(req.body)
-      expect(context.bindings.outputSbQueue.combinedCase.applicationReference).toEqual(applicationReference)
-      expect(dbQueries.createApplicationReference.mock.calls).toHaveLength(1)
-      expect(dbQueries.getApplicationStatus.mock.calls).toHaveLength(0)
-      expect(dbQueries.deleteApplicationSession.mock.calls).toHaveLength(0)
-    })
+  const postApplication = async (body) => {
+    await processCombinedCaseApplication(getContext(), { body })
+    return getContext().res
+  }
+
+  // Records today's behaviour: the function creates the reference with no
+  // values, so the real createApplicationReference throws a TypeError before
+  // it queries the database, and a submission without a reference fails. Left
+  // as it is, as the webapp always sends a reference.
+  it('should fail to process an application without a reference number', async () => {
+    const { createApplicationReference: realCreateApplicationReference } = jest.requireActual('../../Shared/db-queries.js')
+    createApplicationReference.mockImplementation(realCreateApplicationReference)
+
+    const res = await postApplication(buildRequestBody())
+
+    expect(res.status).toEqual(400)
+    expect(res.body).toBeInstanceOf(TypeError)
+    expect(createApplicationReference).toHaveBeenCalledTimes(1)
+    expect(createApplicationReference).toHaveBeenCalledWith(expect.anything())
+    expect(insertApplicationStatus).not.toHaveBeenCalled()
+    expect(getApplicationStatus).not.toHaveBeenCalled()
+    expect(deleteApplicationSession).not.toHaveBeenCalled()
+    expect(getContext().bindings.outputSbQueue).toBeUndefined()
   })
 
   it('should process valid application with a reference number successfully', async () => {
-    await jest.isolateModulesAsync(async () => {
-      const dbQueries = require('../../Shared/db-queries.js')
-      dbQueries.getApplicationStatus = jest.fn().mockImplementation(() => {
-        return {
-          rows: []
-        }
-      })
-      req.body.combinedCase.applicationReference = applicationReference
-      // execute function
-      await processCombinedCaseApplication(getContext(), req)
-      const context = getContext()
-      expect(context.res.status).toEqual(200)
-      expect(context.bindings.outputSbQueue).toEqual(req.body)
-      expect(context.bindings.outputSbQueue.combinedCase.applicationReference).toEqual(applicationReference)
-      expect(dbQueries.createApplicationReference.mock.calls).toHaveLength(0)
-      expect(dbQueries.getApplicationStatus.mock.calls).toHaveLength(1)
-      expect(dbQueries.deleteApplicationSession.mock.calls).toHaveLength(1)
-    })
+    getApplicationStatus.mockResolvedValue({ rows: [] })
+
+    const res = await postApplication(buildRequestBody({ reference: applicationReference }))
+
+    expect(res.status).toEqual(200)
+    expect(JSON.parse(res.body)).toEqual({ applicationReference })
+    expect(getApplicationStatus).toHaveBeenCalledTimes(1)
+    expect(getApplicationStatus).toHaveBeenCalledWith(expect.anything(), [applicationReference])
+    expect(deleteApplicationSession).toHaveBeenCalledTimes(1)
+    expect(deleteApplicationSession).toHaveBeenCalledWith(expect.anything(), [applicationReference])
+    expect(insertApplicationStatus).toHaveBeenCalledTimes(1)
+    expect(insertApplicationStatus).toHaveBeenCalledWith(expect.anything(), [applicationReference, applicationStatuses.submitted])
+    expect(createApplicationReference).not.toHaveBeenCalled()
+    expect(getContext().bindings.outputSbQueue).toEqual(buildRequestBody({ reference: applicationReference }))
   })
 
   it('should fail to process an application with a submitted status', async () => {
-    await jest.isolateModulesAsync(async () => {
-      const dbQueries = require('../../Shared/db-queries.js')
-      dbQueries.getApplicationStatus = jest.fn().mockImplementation(() => {
-        return {
-          rows: [
-            {
-              application_status: applicationStatuses.submitted
-            }
-          ]
-        }
-      })
-      req.body.combinedCase.applicationReference = applicationReference
-      // execute function
-      await processCombinedCaseApplication(getContext(), req)
-      const context = getContext()
-      expect(context.res.status).toEqual(400)
-      expect(context.res.body.applicationReference).toEqual(applicationReference)
-      expect(context.res.body.message).toEqual('Application reference has already been processed')
-      expect(context.bindings.outputSbQueue).toBeFalsy()
-      expect(dbQueries.createApplicationReference.mock.calls).toHaveLength(0)
-      expect(dbQueries.getApplicationStatus.mock.calls).toHaveLength(1)
-      expect(dbQueries.deleteApplicationSession.mock.calls).toHaveLength(0)
+    getApplicationStatus.mockResolvedValue({
+      rows: [{ application_status: applicationStatuses.submitted }]
     })
+
+    const res = await postApplication(buildRequestBody({ reference: applicationReference }))
+
+    expect(res.status).toEqual(400)
+    expect(res.body).toBeInstanceOf(DuplicateApplicationReferenceError)
+    expect(res.body.applicationReference).toEqual(applicationReference)
+    expect(res.body.message).toEqual('Application reference has already been processed')
+    expect(getApplicationStatus).toHaveBeenCalledWith(expect.anything(), [applicationReference])
+    expect(createApplicationReference).not.toHaveBeenCalled()
+    expect(deleteApplicationSession).not.toHaveBeenCalled()
+    expect(insertApplicationStatus).not.toHaveBeenCalled()
+    expect(getContext().bindings.outputSbQueue).toBeUndefined()
   })
 
   it('Should return 400 response if malformed content', async () => {
-    await jest.isolateModulesAsync(async () => {
-      // execute function
-      await processCombinedCaseApplication(getContext(), 'dsjjhdsjf')
+    const res = await postApplication({})
 
-      const context = getContext()
-      expect(context.res.status).toEqual(400)
-    })
+    expect(res.status).toEqual(400)
+    expect(createApplicationReference).not.toHaveBeenCalled()
+    expect(getApplicationStatus).not.toHaveBeenCalled()
+    expect(deleteApplicationSession).not.toHaveBeenCalled()
+    expect(insertApplicationStatus).not.toHaveBeenCalled()
+    expect(getContext().bindings.outputSbQueue).toBeUndefined()
+  })
+
+  // Records today's behaviour: a failing query gives a 400 with the database
+  // error as the body, so the caller gets the database's details. A database
+  // failure isn't the caller's fault, and its details shouldn't leave the
+  // service
+  it('Should return the database error and send nothing if a query fails', async () => {
+    getApplicationStatus.mockResolvedValue({ rows: [] })
+    const error = databaseError()
+    insertApplicationStatus.mockRejectedValue(error)
+
+    const res = await postApplication(buildRequestBody({ reference: applicationReference }))
+
+    expect(res.status).toEqual(400)
+    expect(res.body).toBe(error)
+    expect(getContext().bindings.outputSbQueue).toBeUndefined()
   })
 })

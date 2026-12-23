@@ -91,6 +91,13 @@ describe('The database the functions use', () => {
 
       expect(result.rows).toEqual([{ application_reference: expect.stringMatching(/^BNGCRD-[0-9A-Z]{5}-A[0-9A-Z]{4}$/) }])
     })
+
+    // ProcessCreditsPurchaseApplication passes no contact ID when the request has no reference (it reads
+    // applicant.contactId, where the webapp sends applicant.id). Its test mocks this refusal; this checks it
+    it('refuses a reference with no contact ID', async () => {
+      await expect(createCreditsAppReference(db, [undefined, 'CreditsPurchase', undefined]))
+        .rejects.toMatchObject({ code: '23502', column: 'contact_id' })
+    })
   })
 
   // Two random references can be the same, so both functions try again, with new random characters, when the
